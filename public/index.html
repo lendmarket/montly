@@ -1,0 +1,2666 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>monthly. — 비즈니스 렌탈 · 카드매출렌탈 · PG/VAN · Monthly SHOP 통합 플랫폼</title>
+  <!-- Tailwind CSS, Lucide Icons, React 18 & Babel -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+  <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  <!-- Pretendard & Editorial Serif Font -->
+  <link href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif;
+      scroll-behavior: smooth;
+      overflow-x: hidden;
+    }
+    .font-editorial {
+      font-family: 'Instrument Serif', Georgia, serif;
+    }
+    /* Stodio & Verdant 스타일 다크 앰비언트 글래스 카드 */
+    .dark-glass-card {
+      background: linear-gradient(180deg, rgba(24, 28, 36, 0.78) 0%, rgba(12, 15, 20, 0.92) 100%);
+      backdrop-filter: blur(20px);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.08), 0 24px 48px -12px rgba(0, 0, 0, 0.65);
+      transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .dark-glass-card:hover {
+      transform: translateY(-6px);
+      border-color: rgba(242, 99, 90, 0.45);
+      box-shadow: inset 0 1px 0 0 rgba(242, 99, 90, 0.25), 0 28px 60px -12px rgba(226, 85, 85, 0.22);
+    }
+    .coral-glow-btn {
+      background: linear-gradient(135deg, #FF7A70 0%, #E25555 55%, #C93B33 100%);
+      box-shadow: 0 0 32px rgba(226, 85, 85, 0.48), inset 0 1px 1px rgba(255, 255, 255, 0.35);
+      transition: all 0.3s ease;
+    }
+    .coral-glow-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 0 44px rgba(242, 99, 90, 0.7), inset 0 1px 1px rgba(255, 255, 255, 0.45);
+    }
+    .shop-card {
+      transition: all 0.3s ease;
+    }
+    .shop-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 20px 35px -10px rgba(16, 185, 129, 0.16);
+    }
+    .sticky-consult-glass {
+      background: rgba(10, 12, 16, 0.94);
+      backdrop-filter: blur(18px);
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade-in {
+      animation: fadeIn 0.4s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="bg-[#090B0E] text-slate-100 pb-24">
+  <div id="root"></div>
+
+  <script type="text/babel">
+    const { useState, useEffect, useRef } = React;
+
+    // =========================================================================
+    // 1. 확정된 monthly. 공식 벡터 로고 (2.5D 코랄 레드 리본 M + monthly.)
+    // =========================================================================
+    function MonthlyLogo({ className = "h-8", dark = false }) {
+      return (
+        <svg className={className} viewBox="0 0 820 220" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="ribbonFront" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stopColor="#F2635A" />
+              <stop offset="100%" stopColor="#D9443C" />
+            </linearGradient>
+            <linearGradient id="ribbonFold" x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stopColor="#A82A24" />
+              <stop offset="60%" stopColor="#C93B33" />
+              <stop offset="100%" stopColor="#DC473F" />
+            </linearGradient>
+          </defs>
+          {/* 20% 축소 비율이 반영된 2.5D 곡선 리본 'M' 심볼 */}
+          <g transform="translate(24, 58) scale(0.92)">
+            <path d="M 62 24 C 62 8, 96 8, 96 34 L 96 96 C 96 114, 62 114, 62 96 Z" fill="url(#ribbonFold)" />
+            <path d="M 142 24 C 142 8, 176 8, 176 34 L 176 96 C 176 114, 142 114, 142 96 Z" fill="url(#ribbonFold)" />
+            <path d="M 0 112 L 0 58 C 0 44, 8 34, 20 24 L 46 6 C 64 -6, 96 2, 96 26 C 96 14, 80 12, 66 22 L 0 74 Z" fill="url(#ribbonFront)" />
+            <path d="M 0 68 L 58 20 C 74 7, 96 14, 96 32 L 96 42 L 0 114 Z" fill="url(#ribbonFront)" />
+            <path d="M 80 68 L 138 20 C 154 7, 176 14, 176 32 L 176 42 L 80 114 Z" fill="url(#ribbonFront)" />
+          </g>
+          {/* 영문 로고타입 'monthly' */}
+          <g fill={dark ? "#FFFFFF" : "#000000"} transform="translate(216, 158)">
+            <text
+              x="0"
+              y="0"
+              fontFamily="'Pretendard', 'Inter', 'Arial Black', sans-serif"
+              fontWeight="900"
+              fontSize="118"
+              letterSpacing="-4.5"
+            >
+              monthly
+            </text>
+          </g>
+          {/* 코랄 레드 마침표 '.' */}
+          <circle cx="706" cy="144" r="14.5" fill="#E25555" />
+        </svg>
+      );
+    }
+
+    // =========================================================================
+    // 2. 초기 데이터 세팅 (히어로 슬라이드, 롤링 배너, 4대 서비스, SHOP, 랜딩)
+    // =========================================================================
+    const INITIAL_HERO_SLIDES = [
+      {
+        id: 'hero-1',
+        slotNumber: 1,
+        mediaType: 'video', // 1번은 항상 영상 고정 (종료 시 자동으로 02번 전환)
+        mediaUrl: 'https://assets.mixkit.co/videos/preview/mixkit-hands-of-a-man-working-on-a-laptop-4788-large.mp4',
+        posterUrl: 'https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=1600&q=80',
+        badge: 'NEW · MONTHLY B2B INFRASTRUCTURE 2.0',
+        titlePrefix: 'Business that ',
+        titleItalic: 'grows',
+        titleSuffix: '\nwith smart subscription.',
+        subtitle: '기업렌탈 · 카드매출렌탈 · PG/VAN · 제품 렌탈화까지 초기 자본 부담 없이 비즈니스의 현금 흐름과 성장을 설계합니다.',
+        ctaText: '브랜드렌탈(홍보) 캠페인 보기'
+      },
+      {
+        id: 'hero-2',
+        slotNumber: 2,
+        mediaType: 'image',
+        mediaUrl: 'https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?auto=format&fit=crop&w=1600&q=80',
+        badge: 'CARD SALES RENTAL · 초기 자본 0원 솔루션',
+        titlePrefix: 'Zero upfront ',
+        titleItalic: 'capital,',
+        titleSuffix: '\npaid by daily card sales.',
+        subtitle: '목돈 없이 주방·인테리어·의료·제조 설비를 먼저 도입하고, 매일 발생하는 카드매출 일부로 유연하게 정산하세요.',
+        ctaText: '카드매출렌탈 자세히 보기'
+      },
+      {
+        id: 'hero-3',
+        slotNumber: 3,
+        mediaType: 'image',
+        mediaUrl: 'https://images.unsplash.com/photo-1485827404703-89b55fcc595e?auto=format&fit=crop&w=1600&q=80',
+        badge: 'MONTHLY SHOP · CURATED B2B STORE',
+        titlePrefix: 'Curated B2B ',
+        titleItalic: 'assets',
+        titleSuffix: '\nin one marketplace.',
+        subtitle: 'AI 서빙로봇부터 영업용 오토바이, 산업 설비까지 월 납입금 시뮬레이터로 24~60개월 조건을 즉시 비교하세요.',
+        ctaText: 'Monthly SHOP 입장하기'
+      }
+    ];
+
+    const ROLLING_BANNERS = [
+      {
+        id: 'rb-1',
+        tag: '업종별 기획전 01',
+        title: '배달·물류 오토바이 리스/렌탈 특별전',
+        desc: '초기 보증금 0원, 영업용 보험 및 정기 소모품 케어 포함 즉시 출고',
+        targetLandingSlug: 'motorcycle'
+      },
+      {
+        id: 'rb-2',
+        tag: '업종별 기획전 02',
+        title: '프랜차이즈·업소용 주방 및 무인화 패키지',
+        desc: '식기세척기·제빙기·키오스크·테이블오더 통합 월 납입 및 카드매출 정산',
+        targetLandingSlug: 'commercial'
+      },
+      {
+        id: 'rb-3',
+        tag: '업종별 기획전 03',
+        title: '제조공장·물류센터 자동화 설비 렌탈',
+        desc: '지게차·협동로봇·산업용 공조설비 법인 비용처리 100% 절세 플랜',
+        targetLandingSlug: 'manufacturing'
+      },
+      {
+        id: 'rb-4',
+        tag: '업종별 기획전 04',
+        title: '병·의원 개원 및 의료·에스테틱 장비 렌탈',
+        desc: '고가의 의료장비와 대기실 인프라를 초기 자본 유동성 보존하며 도입',
+        targetLandingSlug: 'medical'
+      }
+    ];
+
+    const SERVICE_DETAILS = {
+      corporate: {
+        id: 'corporate',
+        name: '기업렌탈서비스',
+        shortName: '기업렌탈',
+        engName: 'CORPORATE RENTAL SERVICE',
+        summary: '노트북·사무기기·업무차량·사내 설비를 초기 CAPEX 없이 100% 법인 손비처리로 구독 도입',
+        heroTitle: '기업 운영에 필요한 모든 설비·IT·모빌리티,\n구매하지 않고 효율적으로 구독하세요',
+        heroDesc: '스타트업부터 중견·대기업, 프랜차이즈 본사까지 초기 CAPEX(설비투자) 부담을 OPEX(운영비용)로 전환하여 재무 건전성과 세제 혜택을 동시에 확보합니다.',
+        heroImage: 'https://images.unsplash.com/photo-1497366811353-6870744d04b2?auto=format&fit=crop&w=1400&q=80',
+        metrics: [
+          { label: '법인세·소득세 절감', value: '100% 손비처리' },
+          { label: '신용한도 영향', value: '부채비율 미반영' },
+          { label: '맞춤 계약기간', value: '12 ~ 60개월' }
+        ],
+        features: [
+          {
+            title: 'IT·오피스 인프라 일괄 구축',
+            desc: '노트북, 워크스테이션, 복합기, 대형 사이니지, 사내 카페테리아 설비까지 단일 계약으로 통합 관리합니다.'
+          },
+          {
+            title: '신설법인·스타트업 유연 심사',
+            desc: '재무제표가 부족한 초기 기업도 사업성 및 보증 연계를 통해 필요한 장비를 적기에 공급받을 수 있습니다.'
+          },
+          {
+            title: '전담 매니저 유지보수 & 만기 선택권',
+            desc: '렌탈 기간 내 무상 A/S와 정기 점검을 지원하며, 만기 시 소유권 이전·반납·재렌탈 중 자유롭게 선택 가능합니다.'
+          }
+        ],
+        process: [
+          { step: '01', title: '도입 품목 및 예산 상담', desc: '필요한 장비 리스트와 희망 기간을 접수합니다.' },
+          { step: '02', title: '맞춤 견적 및 한도 심사', desc: '기업 규모에 최적화된 월 렌탈료와 조건을 설계합니다.' },
+          { step: '03', title: '전자계약 및 신속 납품', desc: '비대면 전자계약 후 지정 장소로 직배송 및 설치합니다.' },
+          { step: '04', title: '사후 케어 및 세무 정산', desc: '매월 전자세금계산서 발행 및 전담 A/S를 제공합니다.' }
+        ]
+      },
+      cardSales: {
+        id: 'cardSales',
+        name: '카드매출렌탈',
+        shortName: '카드매출렌탈',
+        engName: 'CARD SALES LINKED RENTAL',
+        summary: '초기 목돈 0원으로 주방·인테리어·설비를 도입하고 매일 발생하는 카드매출 일부로 자동 정산',
+        heroTitle: '초기 목돈 0원으로 설비·인테리어 도입,\n매일 발생하는 카드매출로 유연하게 상환',
+        heroDesc: '매출이 많은 날은 조금 더, 비수기에는 조금 덜! 고정 원리금 압박 없이 가맹점 카드매출 정산대금에서 약정 비율만큼 자동 분할 정산되는 소상공인·사업자 특화 금융렌탈입니다.',
+        heroImage: 'https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?auto=format&fit=crop&w=1400&q=80',
+        metrics: [
+          { label: '초기 선납금/보증금', value: '0원 (전액 지원)' },
+          { label: '최대 지원 한도', value: '최대 1억 원' },
+          { label: '정산 방식', value: '일일 카드매출 연동' }
+        ],
+        features: [
+          {
+            title: '설비 구매 + 매장 인테리어 통합 지원',
+            desc: '단순 기기 렌탈을 넘어 주방공사, 간판, 냉난방기, 의료·미용 설비 등 창업 및 리뉴얼 비용 전반을 지원합니다.'
+          },
+          {
+            title: '기대출 과다·저신용 사업자 승인율 극대화',
+            desc: '기존 은행권 대출 한도가 찼더라도 최근 3개월 이상 카드매출 실적만 있으면 자체 심사로 신속 승인됩니다.'
+          },
+          {
+            title: '매출 연동형 탄력 상환 구조',
+            desc: '매출이 발생하지 않는 휴무일에는 상환 부담이 없으며, 카드 정산 시스템과 연동되어 연체 걱정을 덜어줍니다.'
+          }
+        ],
+        process: [
+          { step: '01', title: '가맹점 카드매출 조회', desc: '사업자번호 기반으로 최근 카드매출 추이를 간편 확인합니다.' },
+          { step: '02', title: '지원 한도 및 정산율 산출', desc: '매출 규모에 맞춘 지원 한도와 일일 정산 비율을 안내합니다.' },
+          { step: '03', title: '설비 시공 및 대금 지급', desc: '공급업체로 설비·시공 대금이 직접 지급되어 즉시 오픈합니다.' },
+          { step: '04', title: '자동 연계 정산 시작', desc: '영업 개시 후 카드매출 입금 시 자동으로 분할 정산됩니다.' }
+        ]
+      },
+      pgVan: {
+        id: 'pgVan',
+        name: 'PG/VAN',
+        shortName: 'PG/VAN',
+        engName: 'OMNI-CHANNEL PAYMENT INFRA',
+        summary: '온·오프라인 통합 결제 단말기(VAN)부터 정기과금(빌링) PG·익일 정산까지 원스톱 구축',
+        heroTitle: '온·오프라인 통합 결제부터\n빠른 정산·렌탈 정기과금(빌링)까지 원스톱 구축',
+        heroDesc: '오프라인 매장 단말기·키오스크(VAN)와 온라인 쇼핑몰·구독형 정기결제(PG)를 단일 정산 어드민으로 통합하여 수수료 절감과 자금 회전율을 극대화합니다.',
+        heroImage: 'https://images.unsplash.com/photo-1556740738-b6a63e27c4df?auto=format&fit=crop&w=1400&q=80',
+        metrics: [
+          { label: '정산 주기 단축', value: 'D+1 익일 정산 지원' },
+          { label: '지원 결제수단', value: '카드·간편결제·빌링' },
+          { label: '단말기 무상지원', value: 'POS·무선단말기 패키지' }
+        ],
+        features: [
+          {
+            title: '구독·렌탈 비즈니스 전용 정기과금(Billing) API',
+            desc: '매월 자동 출금되는 구독 서비스, 학원비, 렌탈료 수납을 위한 무인증 키인(Key-in) 및 정기결제 모듈을 즉시 제공합니다.'
+          },
+          {
+            title: '최신 애플페이·삼성페이·QR 통합 VAN 단말기',
+            desc: '유·무선 카드단말기, 포스(POS), 배리어프리 키오스크, 테이블오더와 완벽 호환되는 고성능 결제 인프라를 무상 설치합니다.'
+          },
+          {
+            title: '가맹점 통합 매출 대시보드 & 부가세 자료 자동화',
+            desc: '여신금융협회 매출 누락 방지, 현금영수증 자동 발행, 세무사 전송용 부가세 신고 자료를 한 번에 관리합니다.'
+          }
+        ],
+        process: [
+          { step: '01', title: '업종 및 결제 형태 진단', desc: '온라인(PG), 오프라인(VAN), 정기결제 여부를 확인합니다.' },
+          { step: '02', title: '카드사 심사 및 가맹 등록', desc: '전담 심사팀이 9대 카드사 가맹 승인을 일괄 대행합니다.' },
+          { step: '03', title: '단말기 설치 / API 연동', desc: '오프라인 현장 방문 설치 또는 개발자 API 키를 발급합니다.' },
+          { step: '04', title: '결제 개시 및 통합 정산', desc: '실시간 승인 모니터링 및 빠른 정산이 시작됩니다.' }
+        ]
+      },
+      productization: {
+        id: 'productization',
+        name: '제품 렌탈화',
+        shortName: '제품 렌탈화',
+        engName: 'B2B RENTAL TRANSFORMATION',
+        summary: '귀사 제조·유통 제품을 구독형 렌탈 상품으로 전환! 제조사는 일시불 수령, 고객은 월 분납',
+        heroTitle: '귀사의 우수한 제조·유통 제품을\n초기비 0원 구독형 렌탈 상품으로 런칭하세요',
+        heroDesc: '고가의 장비나 솔루션을 보유한 제조사·총판사를 위해 금융·여신 설계, 계약·채권 관리, 정기과금(PG) 시스템을 통째로 제공하여 일시불 판매의 한계를 돌파합니다.',
+        heroImage: 'https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?auto=format&fit=crop&w=1400&q=80',
+        metrics: [
+          { label: '제조사 대금 회수', value: '출고 즉시 일시불 정산' },
+          { label: '렌탈 전환 평균 매출', value: '+240% 성장' },
+          { label: '전용 카탈로그 입점', value: 'Monthly SHOP 자동 등록' }
+        ],
+        features: [
+          {
+            title: '제조사·공급사는 일시불 수령, 고객사는 월 분납',
+            desc: '월 렌탈료 회수 리스크 없이 제품 납품 즉시 공급가액을 일시불로 정산받아 제조사의 현금 흐름을 보호합니다.'
+          },
+          {
+            title: '전용 렌탈 상품화 컨설팅 & 전용 랜딩페이지 제공',
+            desc: '제품 단가와 내구연한에 맞춘 24~60개월 렌탈료 테이블 설계 및 광고 집행용 전용 랜딩페이지를 무료로 구축해 드립니다.'
+          },
+          {
+            title: '전자계약·자동이체(CMS/빌링)·채권관리 올인원',
+            desc: '별도 렌탈 전산팀을 꾸릴 필요 없이 monthly의 통합 정산·수납 인프라를 그대로 이용할 수 있습니다.'
+          }
+        ],
+        process: [
+          { step: '01', title: '제품 스펙 및 공급가 협의', desc: '렌탈 전환을 희망하는 제품군과 목표 단가를 검토합니다.' },
+          { step: '02', title: '렌탈 상품 구조(기간·요율) 설계', desc: '시장 경쟁력 있는 월 납입금 및 만기 조건을 확정합니다.' },
+          { step: '03', title: '파트너 계약 및 SHOP 입점', desc: 'Monthly SHOP 공식 입점 및 전용 홍보 랜딩을 오픈합니다.' },
+          { step: '04', title: '고객 계약 체결 및 대금 정산', desc: '렌탈 주문 발생 시 납품 후 공급대금을 정산받습니다.' }
+        ]
+      }
+    };
+
+    const INITIAL_SHOP_PRODUCTS = [
+      {
+        id: 'shop-1',
+        category: '카드매출연계',
+        badge: '소상공인 BEST',
+        name: '카드매출연계 매장 설비·인테리어 패키지',
+        tagline: '초기 자본 0원, 매일 들어오는 카드매출 일부로 자동 정산',
+        basePrice: 15000000,
+        monthlyEst: '매출연계 탄력정산',
+        thumbnail: 'https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?auto=format&fit=crop&w=800&q=80',
+        specs: ['초기 선납금 0원', '최대 1억 원 한도', '주방·인테리어 일괄'],
+        desc: '신규 창업 또는 리뉴얼 사업장을 위한 카드매출연동 금융렌탈 패키지입니다. 고정 원리금 부담 없이 매출 흐름에 맞춰 유연하게 정산됩니다.'
+      },
+      {
+        id: 'shop-2',
+        category: '오토바이·모빌리티',
+        badge: '즉시출고',
+        name: '혼다 PCX125 / 전기 배달 스쿠터 비즈니스 리스',
+        tagline: '영업용 유상운송 보험 포함, 보증금 0원 즉시 출고 플랜',
+        basePrice: 4600000,
+        monthlyEst: '월 145,000원~',
+        thumbnail: 'https://images.unsplash.com/photo-1558981806-ec527fa84c39?auto=format&fit=crop&w=800&q=80',
+        specs: ['유상운송보험 결합', '정기 소모품 케어', '만기 인수/반납 선택'],
+        desc: '배달 대행, 퀵서비스, 법인 외근용 이륜차를 초기 목돈 없이 운용할 수 있는 모빌리티 전용 렌탈 상품입니다.'
+      },
+      {
+        id: 'shop-3',
+        category: '업소용·무인화',
+        badge: '인건비 70% 절감',
+        name: 'AI 자율주행 서빙로봇 + 테이블오더 10대 세트',
+        tagline: '홀 서빙부터 주문·결제까지 한 번에 해결하는 스마트 매장 솔루션',
+        basePrice: 16500000,
+        monthlyEst: '월 369,000원~',
+        thumbnail: 'https://images.unsplash.com/photo-1485827404703-89b55fcc595e?auto=format&fit=crop&w=800&q=80',
+        specs: ['3D 라이다 자율주행', '애플페이·QR 지원', '무상 방문 A/S'],
+        desc: '구인난이 심각한 외식업 매장을 위한 올인원 무인화 패키지입니다. 현장 맵핑부터 메뉴 촬영까지 전담 팀이 무상 지원합니다.'
+      },
+      {
+        id: 'shop-4',
+        category: '제조·물류설비',
+        badge: '법인 절세',
+        name: '전동 지게차 & 물류센터 자동 랩핑기 패키지',
+        tagline: '부채비율 증가 없는 100% 법인 손비처리 산업설비 렌탈',
+        basePrice: 28000000,
+        monthlyEst: '월 580,000원~',
+        thumbnail: 'https://images.unsplash.com/photo-1586528116311-ad8dd3c8310d?auto=format&fit=crop&w=800&q=80',
+        specs: ['리튬인산철 배터리', '분기별 정기 안전점검', '100% 세무 경비처리'],
+        desc: '물류창고 및 제조 현장의 작업 효율을 높이는 산업용 장비 패키지입니다. 초기 설비투자(CAPEX) 없이 즉시 현장 투입이 가능합니다.'
+      },
+      {
+        id: 'shop-5',
+        category: '병/의원·에스테틱',
+        badge: '개원 추천',
+        name: '병·의원 대기실 디지털 사이니지 + 무인 접수 키오스크',
+        tagline: '환자 대기 경험 혁신과 원무과 접수 자동화를 동시에 구현',
+        basePrice: 8400000,
+        monthlyEst: '월 189,000원~',
+        thumbnail: 'https://images.unsplash.com/photo-1519494026892-80bbd2d6fd0d?auto=format&fit=crop&w=800&q=80',
+        specs: ['EMR 차트 연동 지원', '65인치 4K 사이니지', '원격 관제 유지보수'],
+        desc: '신규 개원 및 리모델링 병·의원을 위한 스마트 원무·홍보 인프라 패키지입니다. 의료기기 리스와 결합 시 추가 할인이 적용됩니다.'
+      },
+      {
+        id: 'shop-6',
+        category: '오피스·기업렌탈',
+        badge: '복지 1위',
+        name: '이탈리아 전자동 에스프레소 머신 + 제빙기 스테이션',
+        tagline: '매월 스페셜티 원두 정기배송 및 스팀 위생 살균 케어 포함',
+        basePrice: 5400000,
+        monthlyEst: '월 139,000원~',
+        thumbnail: 'https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=800&q=80',
+        specs: ['일일 80kg 제빙력', '매월 스페셜티 원두', '월 1회 정기 살균'],
+        desc: '30인 이상 오피스 및 기업 라운지를 위한 사내 카페 구축 렌탈 상품입니다.'
+      }
+    ];
+
+    const INITIAL_LANDINGS = [
+      {
+        id: 'land-moto',
+        slug: 'motorcycle',
+        industry: '오토바이',
+        title: '배달·물류 오토바이 비즈니스 렌탈/리스',
+        isMainPromo: true,
+        isVisible: true,
+        theme: 'dark',
+        badge: 'MOTORCYCLE FLEET RENTAL',
+        heroTitle: '초기 보증금 0원, 유상운송보험까지 한 번에!\n배달·법인 오토바이 즉시 출고 프로모션',
+        heroSub: '신차 출고부터 정기 소모품·사고 대차 케어까지 월 렌탈료 하나로 완벽 해결하세요.',
+        heroImage: 'https://images.unsplash.com/photo-1558981806-ec527fa84c39?auto=format&fit=crop&w=1400&q=80',
+        promoBanner: '🚨 이번 달 계약 시 헬멧·탑박스 풀패키지 무상 장착 및 등록비 100% 면제',
+        points: [
+          { tag: 'POINT 01', title: '초기 목돈·보증금 0원', desc: '신용 부담을 낮춘 자체 심사로 초기 자금 없이 즉시 신차 출고가 가능합니다.' },
+          { tag: 'POINT 02', title: '영업용 유상운송보험 결합', desc: '부담스러운 이륜차 보험료를 월 렌탈료에 통합하여 초기 지출을 획기적으로 줄였습니다.' },
+          { tag: 'POINT 03', title: '전국 정비 네트워크 & 만기 선택', desc: '정기 소모품 점검은 물론 만기 시 내 차로 인수하거나 반납을 자유롭게 선택합니다.' }
+        ],
+        steps: [
+          { num: '01', title: '간편 상담 접수', desc: '기종 및 수량 상담 신청' },
+          { num: '02', title: '당일 한도 심사', desc: '비대면 모바일 전자약정' },
+          { num: '03', title: '현장 탁송 출고', desc: '번호판·보험 완료 후 인도' }
+        ],
+        views: 1842,
+        leads: 94
+      },
+      {
+        id: 'land-comm',
+        slug: 'commercial',
+        industry: '업소용',
+        title: '업소용 주방설비·무인화 창업 풀패키지',
+        isMainPromo: false,
+        isVisible: true,
+        theme: 'light',
+        badge: 'COMMERCIAL KITCHEN & POS',
+        heroTitle: '식당·카페 창업 및 리뉴얼 설비,\n목돈 대신 카드매출 연동으로 가볍게 시작하세요',
+        heroSub: '식기세척기·제빙기·냉장고·키오스크·서빙로봇까지 매장 맞춤형 일괄 렌탈',
+        heroImage: 'https://images.unsplash.com/photo-1555396273-367ea4eb4db5?auto=format&fit=crop&w=1400&q=80',
+        promoBanner: '🔥 신규 창업·업종전환 매장 대상 PG/VAN 단말기 및 메뉴 촬영 무상 지원',
+        points: [
+          { tag: 'POINT 01', title: '카드매출연계 탄력 정산', desc: '매출이 높은 날과 낮은 날에 맞춰 일일 카드매출 비율로 부담 없이 정산합니다.' },
+          { tag: 'POINT 02', title: '주방 + 홀 무인화 원스톱', desc: '주방 핵심 기기와 테이블오더·키오스크를 단일 계약으로 통합 관리합니다.' },
+          { tag: 'POINT 03', title: '100% 세무 경비처리 혜택', desc: '매월 발행되는 세금계산서로 부가세 환급 및 종합소득세 절세 효과를 누립니다.' }
+        ],
+        steps: [
+          { num: '01', title: '매장 견적 요청', desc: '필요 설비 리스트 상담' },
+          { num: '02', title: '매출·한도 설계', desc: '맞춤 정산 플랜 확정' },
+          { num: '03', title: '일괄 시공·오픈', desc: '전문 엔지니어 설치 완료' }
+        ],
+        views: 1420,
+        leads: 76
+      },
+      {
+        id: 'land-mfg',
+        slug: 'manufacturing',
+        industry: '제조',
+        title: '제조공장·물류센터 산업설비 법인렌탈',
+        isMainPromo: false,
+        isVisible: true,
+        theme: 'dark',
+        badge: 'INDUSTRIAL & MANUFACTURING',
+        heroTitle: '고가의 제조·물류 자동화 설비,\n법인 부채비율 영향 없이 100% 비용처리 도입',
+        heroSub: '전동 지게차·협동로봇·공작기계·산업용 공조설비 맞춤형 B2B 설비금융',
+        heroImage: 'https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?auto=format&fit=crop&w=1400&q=80',
+        promoBanner: '⚡ 법인 설비투자(CAPEX) 절감 및 연간 최대 법인세 절세 컨설팅 무료 제공',
+        points: [
+          { tag: 'POINT 01', title: '재무제표 부채 미반영', desc: '금융권 대출 한도를 소진하지 않아 추가 운전자금 조달 여력을 그대로 보존합니다.' },
+          { tag: 'POINT 02', title: '제조사 불문 맞춤 조달', desc: '귀사가 지정한 국내외 설비 제조사의 장비를 monthly가 매입하여 렌탈로 공급합니다.' },
+          { tag: 'POINT 03', title: '정기 안전점검 & A/S 보증', desc: '현장 가동 중단을 최소화하는 정기 예방점검 및 신속 기술지원을 제공합니다.' }
+        ],
+        steps: [
+          { num: '01', title: '설비 사양서 접수', desc: '도입 희망 장비 견적 공유' },
+          { num: '02', title: '법인 여신 심사', desc: '24~60개월 맞춤 요율 산출' },
+          { num: '03', title: '공장 반입 및 검수', desc: '설치 완료 후 대금 정산' }
+        ],
+        views: 985,
+        leads: 41
+      },
+      {
+        id: 'land-med',
+        slug: 'medical',
+        industry: '병/의원',
+        title: '병·의원 개원 및 의료·미용장비 리스/렌탈',
+        isMainPromo: false,
+        isVisible: true,
+        theme: 'light',
+        badge: 'MEDICAL & CLINIC SOLUTION',
+        heroTitle: '성공적인 개원과 클리닉 업그레이드,\n초기 자본 유동성을 지키는 의료 인프라 렌탈',
+        heroSub: '피부·미용 의료장비부터 대기실 사이니지·무인수납기·인테리어 패키지까지 원스톱',
+        heroImage: 'https://images.unsplash.com/photo-1519494026892-80bbd2d6fd0d?auto=format&fit=crop&w=1400&q=80',
+        promoBanner: '🏥 개원 예정의 및 확장이전 병·의원 전용 우대 금리·렌탈료 프로모션',
+        points: [
+          { tag: 'POINT 01', title: '개원 초기 현금 유동성 확보', desc: '개원 자금 대출 외 추가 한도로 고가의 의료·에스테틱 장비를 부담 없이 도입합니다.' },
+          { tag: 'POINT 02', title: '원무·대기실 스마트 인프라', desc: '무인 접수·수납 키오스크와 4K 안내 사이니지를 월 구독으로 한 번에 세팅합니다.' },
+          { tag: 'POINT 03', title: '전액 필요경비 인정 절세', desc: '고소득 전문직 세무 구조에 최적화된 경비 처리로 실질 도입 비용을 낮춥니다.' }
+        ],
+        steps: [
+          { num: '01', title: '개원·장비 상담', desc: '진료과목별 필요 장비 확인' },
+          { num: '02', title: '전용 한도 승인', desc: '개원 예정자 우대 심사 적용' },
+          { num: '03', title: '클리닉 세팅 완료', desc: '진료 개시일 맞춤 납품' }
+        ],
+        views: 1190,
+        leads: 63
+      }
+    ];
+
+    const FAQ_ITEMS = [
+      {
+        id: 'faq-1',
+        category: '기업렌탈',
+        q: '신설 법인이나 개업 1년 미만 스타트업도 기업렌탈 이용이 가능한가요?',
+        a: '네, 가능합니다. 일반 금융권과 달리 재무제표 외에 대표자 신용, 사업성, 계약 이행 보증 등을 종합적으로 검토하여 초기 스타트업도 노트북·사무기기·업무용 차량·설비를 신속하게 도입하실 수 있습니다.'
+      },
+      {
+        id: 'faq-2',
+        category: '기업렌탈',
+        q: '렌탈료는 세무상 비용 처리가 가능한가요?',
+        a: '네, 매월 발행되는 전자세금계산서를 통해 렌탈료 전액 손비(필요경비) 처리가 가능하며, 부가세 환급 및 법인세·종합소득세 절감 효과를 누리실 수 있습니다.'
+      },
+      {
+        id: 'faq-3',
+        category: '카드매출렌탈',
+        q: '카드매출렌탈은 일반 사업자 대출과 어떤 점이 다른가요?',
+        a: '일반 대출처럼 매월 고정된 날짜에 큰 금액을 상환하는 방식이 아니라, 가맹점 카드매출이 발생할 때 약정된 비율만큼 자동으로 분할 정산됩니다. 또한 대출 한도나 신용점수에 미치는 영향이 최소화되어 추가 자금 운용에 유리합니다.'
+      },
+      {
+        id: 'faq-4',
+        category: '카드매출렌탈',
+        q: '주방기기 외에 매장 인테리어 비용이나 간판 공사비도 포함되나요?',
+        a: '네, 가능합니다. 주방설비, 냉난방기, 포스/키오스크뿐만 아니라 매장 인테리어 시공비까지 하나의 패키지로 묶어 최대 1억 원 한도 내에서 지원해 드립니다.'
+      },
+      {
+        id: 'faq-5',
+        category: 'PG/VAN',
+        q: '렌탈이나 구독 서비스처럼 매월 자동결제(빌링)되는 PG 연동도 지원하나요?',
+        a: '네, 지원합니다. 정기과금(Billing) 전용 API와 관리자 수납 대시보드를 제공하여, 고객 카드 등록 후 매월 지정일에 자동으로 렌탈료·구독료가 결제되도록 구축해 드립니다.'
+      },
+      {
+        id: 'faq-6',
+        category: '제품 렌탈화',
+        q: '우리 회사 제품을 렌탈 상품으로 만들면, 제조사도 월별로 돈을 나눠 받나요?',
+        a: '아닙니다. 고객사는 월 렌탈료로 분납하지만, 제조사·공급사에는 제품 납품 및 검수 완료 즉시 공급가액 전액을 일시불로 정산해 드립니다. 채권 관리 부담 없이 판매량만 늘리실 수 있습니다.'
+      }
+    ];
+
+    const formatPhone = (val) => {
+      const nums = val.replace(/[^0-9]/g, '').slice(0, 11);
+      if (nums.length <= 3) return nums;
+      if (nums.length <= 7) return `${nums.slice(0, 3)}-${nums.slice(3)}`;
+      return `${nums.slice(0, 3)}-${nums.slice(3, 7)}-${nums.slice(7)}`;
+    };
+
+    // =========================================================================
+    // 3. 메인 애플리케이션 컴포넌트
+    // =========================================================================
+    function App() {
+      const [activePage, setActivePage] = useState('home'); // 'home' | 'service' | 'shop' | 'landing' | 'admin'
+      const [activeServiceKey, setActiveServiceKey] = useState('corporate');
+      const [activeLandingId, setActiveLandingId] = useState('land-moto');
+
+      // 히어로 배너 상태 (1번은 항상 영상, 2~3번은 이미지/동영상 5초 프로그레스 전환)
+      const [heroSlides, setHeroSlides] = useState(INITIAL_HERO_SLIDES);
+      const [currentHeroIdx, setCurrentHeroIdx] = useState(0);
+      const [isHeroPaused, setIsHeroPaused] = useState(false);
+      const [heroProgress, setHeroProgress] = useState(0);
+      const heroVideoRef = useRef(null);
+
+      // 롤링 배너 상태 (Monthly SHOP 카드 내부 하단 통합)
+      const [rollingIdx, setRollingIdx] = useState(0);
+
+      // 브랜드렌탈(홍보) 클릭 시 상단 하단부에 업종별 컨셉 랜딩페이지 바 노출 상태
+      const [promoLandingBarOpen, setPromoLandingBarOpen] = useState(false);
+
+      // 서비스별 상담신청 섹션 상태
+      const [consultServiceType, setConsultServiceType] = useState('기업렌탈서비스');
+      const [consultCompany, setConsultCompany] = useState('');
+      const [consultName, setConsultName] = useState('');
+      const [consultPhone, setConsultPhone] = useState('');
+      const [consultMemo, setConsultMemo] = useState('');
+      const [consultAgree, setConsultAgree] = useState(false);
+
+      // FAQ 상태
+      const [faqTab, setFaqTab] = useState('전체');
+      const [openFaqId, setOpenFaqId] = useState('faq-1');
+
+      // Monthly SHOP 상태
+      const [shopProducts, setShopProducts] = useState(INITIAL_SHOP_PRODUCTS);
+      const [shopCategory, setShopCategory] = useState('전체');
+      const [shopSearch, setShopSearch] = useState('');
+      const [shopSort, setShopSort] = useState('popular');
+      const [selectedShopProduct, setSelectedShopProduct] = useState(null);
+      const [calcMonths, setCalcMonths] = useState(48);
+
+      // 업종별 컨셉 랜딩페이지 상태
+      const [landings, setLandings] = useState(INITIAL_LANDINGS);
+
+      // 관리자 인증 및 백오피스 상태 (/admin 경로 + lendmarketkor@gmail.com 인증)
+      const [isAdminAuthenticated, setIsAdminAuthenticated] = useState(false);
+      const [adminEmailInput, setAdminEmailInput] = useState('');
+      const [adminPasswordInput, setAdminPasswordInput] = useState('');
+      const [adminAuthError, setAdminAuthError] = useState('');
+      const [adminTab, setAdminTab] = useState('stats'); // 'stats' | 'leads' | 'products' | 'landings' | 'hero'
+      const [kakaoChannelUrl, setKakaoChannelUrl] = useState('http://pf.kakao.com/_ZutxeX/chat');
+      const [leads, setLeads] = useState([
+        {
+          id: 'lead-101',
+          createdAt: '2026-12-03 14:22',
+          source: '업종별 랜딩 (/l/motorcycle)',
+          itemTitle: '배달·물류 오토바이 비즈니스 렌탈/리스',
+          thumbnail: 'https://images.unsplash.com/photo-1558981806-ec527fa84c39?auto=format&fit=crop&w=400&q=80',
+          name: '김민수',
+          phone: '010-3829-1104',
+          company: '스피드딜리버리',
+          memo: 'PCX 5대 법인 리스 견적 문의',
+          status: '상담대기'
+        },
+        {
+          id: 'lead-102',
+          createdAt: '2026-12-03 11:05',
+          source: '메인 서비스 상담',
+          itemTitle: '카드매출렌탈',
+          thumbnail: 'https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?auto=format&fit=crop&w=400&q=80',
+          name: '박지연',
+          phone: '010-7741-9021',
+          company: '카페오후',
+          memo: '신규 매장 주방·인테리어 4천만 원 한도 조회',
+          status: '상담완료'
+        }
+      ]);
+
+      // 관리자 신규 상품/랜딩 등록 폼 상태
+      const [newProdName, setNewProdName] = useState('');
+      const [newProdCategory, setNewProdCategory] = useState('카드매출연계');
+      const [newProdPrice, setNewProdPrice] = useState('12000000');
+      const [newProdMonthly, setNewProdMonthly] = useState('월 275,000원~');
+      const [newProdTagline, setNewProdTagline] = useState('');
+      const [newProdThumb, setNewProdThumb] = useState(
+        'https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=800&q=80'
+      );
+
+      const [newLandIndustry, setNewLandIndustry] = useState('');
+      const [newLandSlug, setNewLandSlug] = useState('');
+      const [newLandTitle, setNewLandTitle] = useState('');
+      const [newLandHeroTitle, setNewLandHeroTitle] = useState('');
+      const [newLandHeroSub, setNewLandHeroSub] = useState('');
+
+      // 하단 고정 빠른상담 바 & 모달 상태
+      const [quickName, setQuickName] = useState('');
+      const [quickPhone, setQuickPhone] = useState('');
+      const [quickAgree, setQuickAgree] = useState(false);
+      const [mobileQuickOpen, setMobileQuickOpen] = useState(false);
+      const [privacyModalOpen, setPrivacyModalOpen] = useState(false);
+      const [toastMsg, setToastMsg] = useState('');
+
+      const consultSectionRef = useRef(null);
+
+      const showToast = (msg) => {
+        setToastMsg(msg);
+        setTimeout(() => setToastMsg(''), 3200);
+      };
+
+      // Lucide 아이콘 렌더링 동기화
+      useEffect(() => {
+        if (window.lucide) {
+          window.lucide.createIcons();
+        }
+      });
+
+      // URL 끝 경로가 /admin 또는 #/admin 인 경우 관리자 모드 진입 감지
+      useEffect(() => {
+        const checkAdminRoute = () => {
+          const path = window.location.pathname.toLowerCase();
+          const hash = window.location.hash.toLowerCase();
+          if (path.endsWith('/admin') || hash === '#/admin' || hash === '#admin') {
+            setActivePage('admin');
+          }
+        };
+        checkAdminRoute();
+        window.addEventListener('popstate', checkAdminRoute);
+        window.addEventListener('hashchange', checkAdminRoute);
+        return () => {
+          window.removeEventListener('popstate', checkAdminRoute);
+          window.removeEventListener('hashchange', checkAdminRoute);
+        };
+      }, []);
+
+      // 히어로 슬라이드 진행 상태 및 5초 타이머 제어
+      useEffect(() => {
+        if (activePage !== 'home') return;
+        const currentSlide = heroSlides[currentHeroIdx];
+        if (!currentSlide) return;
+
+        if (currentSlide.mediaType === 'video') {
+          const vid = heroVideoRef.current;
+          if (vid) {
+            if (isHeroPaused) vid.pause();
+            else vid.play().catch(() => {});
+          }
+          return;
+        }
+
+        // 이미지 슬라이드: 5초간 유지 + 하단 진행 바 애니메이션
+        if (isHeroPaused) return;
+        const intervalMs = 50;
+        const step = (intervalMs / 5000) * 100;
+        const timer = setInterval(() => {
+          setHeroProgress((prev) => {
+            if (prev + step >= 100) {
+              setCurrentHeroIdx((idx) => (idx + 1) % heroSlides.length);
+              return 0;
+            }
+            return prev + step;
+          });
+        }, intervalMs);
+        return () => clearInterval(timer);
+      }, [activePage, currentHeroIdx, isHeroPaused, heroSlides]);
+
+      // 롤링 배너 자동 슬라이드
+      useEffect(() => {
+        const timer = setInterval(() => {
+          setRollingIdx((prev) => (prev + 1) % ROLLING_BANNERS.length);
+        }, 4500);
+        return () => clearInterval(timer);
+      }, []);
+
+      const handleSelectHeroSlide = (idx) => {
+        setCurrentHeroIdx(idx);
+        setHeroProgress(0);
+        setIsHeroPaused(false);
+      };
+
+      const handleAdminLogin = (e) => {
+        e.preventDefault();
+        const normalizedEmail = adminEmailInput.trim().toLowerCase();
+        if (normalizedEmail !== 'lendmarketkor@gmail.com') {
+          setAdminAuthError('허용된 관리자 계정(lendmarketkor@gmail.com)만 접근할 수 있습니다.');
+          return;
+        }
+        if (!adminPasswordInput.trim()) {
+          setAdminAuthError('관리자 비밀번호(또는 인증 코드)를 입력해 주세요.');
+          return;
+        }
+        setAdminAuthError('');
+        setIsAdminAuthenticated(true);
+        showToast('lendmarketkor@gmail.com 관리자 계정으로 인증되었습니다.');
+      };
+
+      const openBrandPromoLanding = () => {
+        setPromoLandingBarOpen((prev) => !prev);
+      };
+
+      const openLandingBySlug = (slug) => {
+        const target = landings.find((l) => l.slug === slug && l.isVisible) || landings.find((l) => l.isVisible);
+        if (!target) return showToast('해당 랜딩페이지가 비노출 상태입니다.');
+        setActiveLandingId(target.id);
+        setLandings((prev) =>
+          prev.map((item) => (item.id === target.id ? { ...item, views: (item.views || 0) + 1 } : item))
+        );
+        setPromoLandingBarOpen(false);
+        setActivePage('landing');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      };
+
+      const scrollToMainConsult = () => {
+        if (activePage !== 'home') {
+          setActivePage('home');
+          setTimeout(() => {
+            consultSectionRef.current?.scrollIntoView({ behavior: 'smooth' });
+          }, 120);
+        } else {
+          consultSectionRef.current?.scrollIntoView({ behavior: 'smooth' });
+        }
+      };
+
+      const handleHeroFileUpload = (slotNumber, file) => {
+        if (!file) return;
+        const objectUrl = URL.createObjectURL(file);
+        const isVideo = file.type.startsWith('video/');
+        setHeroSlides((prev) =>
+          prev.map((s) =>
+            s.slotNumber === slotNumber
+              ? { ...s, mediaType: slotNumber === 1 ? 'video' : isVideo ? 'video' : 'image', mediaUrl: objectUrl }
+              : s
+          )
+        );
+        showToast(`0${slotNumber}번 슬롯 미디어가 업데이트되었습니다.`);
+      };
+
+      // 현재 보고 있는 화면의 상품/서비스 자동 컨텍스트 (빠른상담 바 연동)
+      const getCurrentContext = () => {
+        if (activePage === 'shop' && selectedShopProduct) {
+          return {
+            source: 'Monthly SHOP 상품',
+            title: selectedShopProduct.name,
+            thumbnail: selectedShopProduct.thumbnail
+          };
+        }
+        if (activePage === 'service') {
+          const svc = SERVICE_DETAILS[activeServiceKey];
+          return {
+            source: '서비스 소개페이지',
+            title: svc.name,
+            thumbnail: svc.heroImage
+          };
+        }
+        if (activePage === 'landing') {
+          const land = landings.find((l) => l.id === activeLandingId) || landings[0];
+          return {
+            source: `업종 랜딩 (/l/${land.slug})`,
+            title: land.title,
+            thumbnail: land.heroImage
+          };
+        }
+        return {
+          source: 'monthly. 메인 통합상담',
+          title: '기업렌탈 · 카드매출렌탈 · PG/VAN 맞춤상담',
+          thumbnail: 'https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=400&q=80'
+        };
+      };
+
+      const currentContext = getCurrentContext();
+
+      const handleQuickSubmit = (e) => {
+        e.preventDefault();
+        if (!quickName.trim()) return showToast('성함(담당자명)을 입력해 주세요.');
+        if (quickPhone.replace(/[^0-9]/g, '').length < 10) return showToast('올바른 연락처를 입력해 주세요.');
+        if (!quickAgree) return showToast('개인정보 수집·이용에 동의해 주세요.');
+
+        const newLead = {
+          id: `lead-${Date.now()}`,
+          createdAt: new Date().toLocaleString('ko-KR', {
+            year: 'numeric',
+            month: '2-digit',
+            day: '2-digit',
+            hour: '2-digit',
+            minute: '2-digit'
+          }),
+          source: currentContext.source,
+          itemTitle: currentContext.title,
+          thumbnail: currentContext.thumbnail,
+          name: quickName.trim(),
+          phone: quickPhone,
+          company: '-',
+          memo: '하단 빠른상담 접수',
+          status: '상담대기'
+        };
+        setLeads((prev) => [newLead, ...prev]);
+        if (activePage === 'landing') {
+          setLandings((prev) =>
+            prev.map((l) => (l.id === activeLandingId ? { ...l, leads: (l.leads || 0) + 1 } : l))
+          );
+        }
+        setQuickName('');
+        setQuickPhone('');
+        setQuickAgree(false);
+        setMobileQuickOpen(false);
+        showToast('정상적으로 상담이 접수되었습니다. 24시간 이내 연락드리겠습니다.');
+      };
+
+      const handleServiceConsultSubmit = (e) => {
+        e.preventDefault();
+        if (!consultName.trim()) return showToast('담당자 성함을 입력해 주세요.');
+        if (consultPhone.replace(/[^0-9]/g, '').length < 10) return showToast('연락처를 정확히 입력해 주세요.');
+        if (!consultAgree) return showToast('개인정보 수집 및 이용에 동의해 주세요.');
+
+        const newLead = {
+          id: `lead-${Date.now()}`,
+          createdAt: new Date().toLocaleString('ko-KR', {
+            year: 'numeric',
+            month: '2-digit',
+            day: '2-digit',
+            hour: '2-digit',
+            minute: '2-digit'
+          }),
+          source: '메인 서비스별 상담신청',
+          itemTitle: consultServiceType,
+          thumbnail: 'https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?auto=format&fit=crop&w=400&q=80',
+          name: consultName.trim(),
+          phone: consultPhone,
+          company: consultCompany.trim() || '-',
+          memo: consultMemo.trim() || '-',
+          status: '상담대기'
+        };
+        setLeads((prev) => [newLead, ...prev]);
+        setConsultCompany('');
+        setConsultName('');
+        setConsultPhone('');
+        setConsultMemo('');
+        setConsultAgree(false);
+        showToast('정상적으로 상담이 접수되었습니다. 24시간 이내 연락드리겠습니다.');
+      };
+
+      const handleAddShopProduct = (e) => {
+        e.preventDefault();
+        if (!newProdName.trim()) return showToast('상품명을 입력해 주세요.');
+        const item = {
+          id: `shop-${Date.now()}`,
+          category: newProdCategory,
+          badge: 'NEW 등록',
+          name: newProdName.trim(),
+          tagline: newProdTagline.trim() || '기업·사업자 맞춤형 월 구독 렌탈 솔루션',
+          basePrice: Number(newProdPrice) || 10000000,
+          monthlyEst: newProdMonthly.trim() || '월 납입 상담',
+          thumbnail: newProdThumb,
+          specs: ['초기비 0원 설계', '100% 세무 비용처리', '전담 매니저 케어'],
+          desc: newProdTagline.trim() || '관리자에서 등록된 신규 비즈니스 렌탈 상품입니다.'
+        };
+        setShopProducts((prev) => [item, ...prev]);
+        setNewProdName('');
+        setNewProdTagline('');
+        showToast('Monthly SHOP 신규 상품이 등록되었습니다.');
+      };
+
+      const handleAddLanding = (e) => {
+        e.preventDefault();
+        if (!newLandIndustry.trim() || !newLandSlug.trim() || !newLandTitle.trim()) {
+          return showToast('업종명, URL 슬러그, 랜딩 제목을 모두 입력해 주세요.');
+        }
+        const created = {
+          id: `land-${Date.now()}`,
+          slug: newLandSlug.trim().toLowerCase().replace(/[^a-z0-9-]/g, ''),
+          industry: newLandIndustry.trim(),
+          title: newLandTitle.trim(),
+          isMainPromo: false,
+          isVisible: true,
+          theme: 'dark',
+          badge: `${newLandSlug.trim().toUpperCase()} SPECIAL RENTAL`,
+          heroTitle: newLandHeroTitle.trim() || newLandTitle.trim(),
+          heroSub: newLandHeroSub.trim() || '업종 맞춤형 초기비용 0원 비즈니스 렌탈 패키지',
+          heroImage: 'https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=1400&q=80',
+          promoBanner: '✨ 신규 런칭 기념 초기 설치비 및 등록비 전액 면제 프로모션 진행 중',
+          points: [
+            { tag: 'POINT 01', title: '초기 자본 0원 도입', desc: '목돈 지출 없이 월 구독료만으로 즉시 현장에 도입합니다.' },
+            { tag: 'POINT 02', title: '100% 세무 비용처리', desc: '매월 전자세금계산서 발행으로 부가세 환급 및 절세 혜택을 제공합니다.' },
+            { tag: 'POINT 03', title: '전담 유지보수 케어', desc: '계약 기간 동안 무상 A/S와 정기 점검을 지원합니다.' }
+          ],
+          steps: [
+            { num: '01', title: '간편 상담 접수', desc: '업종 및 희망 품목 문의' },
+            { num: '02', title: '맞춤 한도 심사', desc: '비대면 신속 심사 진행' },
+            { num: '03', title: '설치 및 정산 시작', desc: '현장 납품 후 구독 개시' }
+          ],
+          views: 1,
+          leads: 0
+        };
+        setLandings((prev) => [...prev, created]);
+        setNewLandIndustry('');
+        setNewLandSlug('');
+        setNewLandTitle('');
+        setNewLandHeroTitle('');
+        setNewLandHeroSub('');
+        showToast(`[${created.industry}] 업종별 컨셉 랜딩페이지가 생성되었습니다.`);
+      };
+
+      const activeHeroSlide = heroSlides[currentHeroIdx] || heroSlides[0];
+      const activeService = SERVICE_DETAILS[activeServiceKey] || SERVICE_DETAILS.corporate;
+      const activeLanding = landings.find((l) => l.id === activeLandingId) || landings[0];
+
+      const filteredShopProducts = shopProducts
+        .filter((p) => shopCategory === '전체' || p.category === shopCategory)
+        .filter(
+          (p) =>
+            p.name.toLowerCase().includes(shopSearch.toLowerCase()) ||
+            p.tagline.toLowerCase().includes(shopSearch.toLowerCase())
+        )
+        .sort((a, b) => {
+          if (shopSort === 'priceAsc') return a.basePrice - b.basePrice;
+          if (shopSort === 'priceDesc') return b.basePrice - a.basePrice;
+          return 0;
+        });
+
+      const filteredFaqItems = FAQ_ITEMS.filter((item) => faqTab === '전체' || item.category === faqTab);
+
+      const totalLandingViews = landings.reduce((acc, l) => acc + (l.views || 0), 0);
+      const totalLandingLeads = landings.reduce((acc, l) => acc + (l.leads || 0), 0);
+
+      return (
+        <div className="min-h-screen flex flex-col">
+          {/* ================================================================= */}
+          {/* 상단 플로팅 캡슐 내비게이션 (관리자 버튼 제거, 우측 브랜드렌탈(홍보) 클릭 시 업종별 랜딩 바 노출) */}
+          {/* ================================================================= */}
+          <header className="fixed top-4 inset-x-0 z-40 px-4 sm:px-6 pointer-events-none">
+            <div className="max-w-7xl mx-auto pointer-events-auto">
+              <div className="rounded-full bg-[#0F1218]/85 backdrop-blur-2xl border border-white/10 shadow-[0_20px_50px_rgba(0,0,0,0.65)] px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+                {/* 좌측 공식 로고 */}
+                <button
+                  onClick={() => {
+                    setActivePage('home');
+                    setPromoLandingBarOpen(false);
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                  }}
+                  className="flex items-center shrink-0 focus:outline-none"
+                >
+                  <MonthlyLogo className="h-7 sm:h-8" dark={true} />
+                </button>
+
+                {/* 중앙 5대 서비스 메뉴 */}
+                <nav className="hidden lg:flex items-center gap-6 text-[13px] font-extrabold">
+                  {Object.values(SERVICE_DETAILS).map((svc) => (
+                    <button
+                      key={svc.id}
+                      onClick={() => {
+                        setActiveServiceKey(svc.id);
+                        setActivePage('service');
+                        setPromoLandingBarOpen(false);
+                        window.scrollTo({ top: 0, behavior: 'smooth' });
+                      }}
+                      className={`transition ${
+                        activePage === 'service' && activeServiceKey === svc.id
+                          ? 'text-[#FF7A70]'
+                          : 'text-slate-300 hover:text-white'
+                      }`}
+                    >
+                      {svc.shortName}
+                    </button>
+                  ))}
+                  <button
+                    onClick={() => {
+                      setActivePage('shop');
+                      setPromoLandingBarOpen(false);
+                      window.scrollTo({ top: 0, behavior: 'smooth' });
+                    }}
+                    className={`transition ${
+                      activePage === 'shop' ? 'text-emerald-300' : 'text-indigo-300 hover:text-white'
+                    }`}
+                  >
+                    Monthly SHOP
+                  </button>
+                </nav>
+
+                {/* 우측 CTA: 브랜드렌탈(홍보) 버튼 */}
+                <div className="flex items-center gap-2">
+                  <button
+                    onClick={openBrandPromoLanding}
+                    className="coral-glow-btn px-4 sm:px-5 py-2.5 rounded-full text-white text-xs font-black flex items-center gap-1.5"
+                  >
+                    <span>브랜드렌탈(홍보)</span>
+                    <i data-lucide={promoLandingBarOpen ? 'chevron-up' : 'arrow-right'} className="w-3.5 h-3.5"></i>
+                  </button>
+                </div>
+              </div>
+
+              {/* 브랜드렌탈(홍보) 클릭 시 바로 하단에 펼쳐지는 업종별 컨셉 랜딩페이지 바 */}
+              {promoLandingBarOpen && (
+                <div className="mt-2.5 rounded-3xl bg-[#0F131A]/95 backdrop-blur-2xl border border-rose-400/25 p-5 shadow-2xl animate-fade-in">
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+                    <div>
+                      <span className="text-[11px] font-black text-[#FF8A80] tracking-wider uppercase">
+                        INDUSTRY LANDING PAGES
+                      </span>
+                      <h3 className="text-base sm:text-lg font-black text-white">업종별 특화 컨셉 랜딩페이지 바로가기</h3>
+                    </div>
+                    <span className="text-xs text-slate-400">
+                      업종별 맞춤 혜택 및 전용 프로모션 랜딩페이지로 즉시 이동합니다.
+                    </span>
+                  </div>
+                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                    {landings
+                      .filter((l) => l.isVisible)
+                      .map((l) => (
+                        <button
+                          key={l.id}
+                          onClick={() => openLandingBySlug(l.slug)}
+                          className={`text-left p-4 rounded-2xl border transition ${
+                            l.isMainPromo
+                              ? 'bg-rose-500/10 border-[#FF7A70]/60 hover:bg-rose-500/20'
+                              : 'bg-white/[0.03] border-white/10 hover:border-white/30 hover:bg-white/[0.06]'
+                          }`}
+                        >
+                          <div className="flex items-center justify-between mb-1.5">
+                            <span className="text-sm font-black text-white">{l.industry}</span>
+                            <i data-lucide="external-link" className="w-3.5 h-3.5 text-slate-400"></i>
+                          </div>
+                          <p className="text-xs text-slate-400 line-clamp-1">{l.title}</p>
+                        </button>
+                      ))}
+                  </div>
+                </div>
+              )}
+            </div>
+          </header>
+
+          {/* ================================================================= */}
+          {/* VIEW 1: 메인 홈페이지 (Verdant & Stodio 하이엔드 다크 앰비언트 무드) */}
+          {/* ================================================================= */}
+          {activePage === 'home' && (
+            <main className="flex-1">
+              {/* 1. 메인 히어로 미디어 섹션 (01 홍보영상 자동종료 전환 + 02/03 5초 프로그레스 바 + 일시정지 컨트롤) */}
+              <section className="relative min-h-[88vh] flex flex-col justify-between pt-28 pb-10 px-4 sm:px-6 overflow-hidden border-b border-white/10">
+                {/* 배경 영상 / 이미지 */}
+                <div className="absolute inset-0 z-0">
+                  {activeHeroSlide.mediaType === 'video' ? (
+                    <video
+                      key={activeHeroSlide.mediaUrl}
+                      ref={heroVideoRef}
+                      src={activeHeroSlide.mediaUrl}
+                      poster={activeHeroSlide.posterUrl}
+                      autoPlay
+                      muted
+                      playsInline
+                      onTimeUpdate={(e) => {
+                        const v = e.currentTarget;
+                        if (v.duration > 0) {
+                          setHeroProgress((v.currentTime / v.duration) * 100);
+                        }
+                      }}
+                      onEnded={() => {
+                        setCurrentHeroIdx((prev) => (prev + 1) % heroSlides.length);
+                        setHeroProgress(0);
+                      }}
+                      className="w-full h-full object-cover opacity-40"
+                    />
+                  ) : (
+                    <img
+                      key={activeHeroSlide.mediaUrl}
+                      src={activeHeroSlide.mediaUrl}
+                      alt={activeHeroSlide.badge}
+                      className="w-full h-full object-cover opacity-40 transition-all duration-700"
+                    />
+                  )}
+                  <div className="absolute inset-0 bg-gradient-to-b from-[#090B0E]/85 via-[#090B0E]/60 to-[#090B0E]"></div>
+                  <div className="absolute top-1/4 left-1/2 -translate-x-1/2 w-[560px] h-[340px] bg-rose-500/15 blur-[130px] rounded-full pointer-events-none"></div>
+                </div>
+
+                {/* 중앙 에디토리얼 히어로 카피 */}
+                <div className="relative z-10 max-w-5xl mx-auto text-center my-auto py-12 animate-fade-in">
+                  <span className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/[0.06] border border-white/15 text-xs font-extrabold text-[#FF9E96] mb-6 backdrop-blur-md">
+                    <span className="w-2 h-2 rounded-full bg-[#FF7A70] animate-ping"></span>
+                    {activeHeroSlide.badge}
+                  </span>
+
+                  <h1 className="text-4xl sm:text-6xl lg:text-7xl font-black tracking-tight text-white leading-[1.12] whitespace-pre-line">
+                    {activeHeroSlide.titlePrefix}
+                    <span className="font-editorial italic font-normal text-[#FF8A80] text-5xl sm:text-7xl lg:text-8xl px-1">
+                      {activeHeroSlide.titleItalic}
+                    </span>
+                    {activeHeroSlide.titleSuffix}
+                  </h1>
+
+                  <p className="text-sm sm:text-lg text-slate-300 max-w-2xl mx-auto mt-6 leading-relaxed">
+                    {activeHeroSlide.subtitle}
+                  </p>
+
+                  <div className="flex flex-wrap items-center justify-center gap-3.5 mt-9">
+                    <button
+                      onClick={() => {
+                        if (currentHeroIdx === 0) setPromoLandingBarOpen(true);
+                        else if (currentHeroIdx === 1) {
+                          setActiveServiceKey('cardSales');
+                          setActivePage('service');
+                        } else {
+                          setActivePage('shop');
+                        }
+                        window.scrollTo({ top: 0, behavior: 'smooth' });
+                      }}
+                      className="coral-glow-btn px-7 py-4 rounded-full text-white text-sm font-black inline-flex items-center gap-2"
+                    >
+                      <span>{activeHeroSlide.ctaText}</span>
+                      <i data-lucide="arrow-right" className="w-4 h-4"></i>
+                    </button>
+
+                    <button
+                      onClick={scrollToMainConsult}
+                      className="px-7 py-4 rounded-full bg-white/[0.07] hover:bg-white/[0.14] border border-white/15 text-white text-sm font-bold backdrop-blur-md transition"
+                    >
+                      무료 맞춤 견적 상담받기
+                    </button>
+                  </div>
+                </div>
+
+                {/* 하단 슬라이드 진행 상태 막대(Progress Bar) 및 영상/슬라이드 멈추기 컨트롤 */}
+                <div className="relative z-10 max-w-5xl mx-auto w-full pt-4">
+                  <div className="rounded-2xl bg-[#0D1016]/85 backdrop-blur-xl border border-white/10 p-3.5 sm:p-4 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4">
+                    <div className="grid grid-cols-3 gap-3 flex-1">
+                      {heroSlides.map((slide, idx) => {
+                        const isActive = idx === currentHeroIdx;
+                        const fillPercent = idx < currentHeroIdx ? 100 : isActive ? heroProgress : 0;
+                        return (
+                          <button
+                            key={slide.id}
+                            onClick={() => handleSelectHeroSlide(idx)}
+                            className="text-left group focus:outline-none"
+                          >
+                            <div className="flex items-center justify-between text-[11px] font-black mb-1.5">
+                              <span className={isActive ? 'text-[#FF8A80]' : 'text-slate-400 group-hover:text-white'}>
+                                0{slide.slotNumber}. {slide.mediaType === 'video' ? '브랜드 홍보영상' : `기획 배너 0${slide.slotNumber}`}
+                              </span>
+                              <span className="text-[10px] text-slate-500">
+                                {slide.mediaType === 'video' ? 'VIDEO' : '5S'}
+                              </span>
+                            </div>
+                            <div className="h-1.5 w-full rounded-full bg-white/10 overflow-hidden">
+                              <div
+                                className="h-full bg-gradient-to-r from-[#FF7A70] to-[#E25555] transition-all duration-75"
+                                style={{ width: `${fillPercent}%` }}
+                              ></div>
+                            </div>
+                          </button>
+                        );
+                      })}
+                    </div>
+
+                    {/* 영상 및 슬라이드 일시정지/재생 버튼 */}
+                    <button
+                      type="button"
+                      onClick={() => setIsHeroPaused((prev) => !prev)}
+                      className="px-4 py-2 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-xs font-black text-white flex items-center justify-center gap-1.5 shrink-0 transition"
+                    >
+                      <i data-lucide={isHeroPaused ? 'play' : 'pause'} className="w-3.5 h-3.5 text-[#FF8A80]"></i>
+                      <span>{isHeroPaused ? '재생하기' : activeHeroSlide.mediaType === 'video' ? '영상 멈추기' : '일시정지'}</span>
+                    </button>
+                  </div>
+                </div>
+              </section>
+
+              {/* 2. Verdant & Stodio 스타일 3대 핵심 인터랙티브 다이어그램 벤토 섹션 */}
+              <section className="max-w-7xl mx-auto px-4 sm:px-6 py-20">
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                  {/* Card 1: 데이터·결제 통합 플로우 */}
+                  <div className="dark-glass-card rounded-3xl p-7 flex flex-col justify-between">
+                    <div>
+                      <div className="w-10 h-10 rounded-xl bg-rose-500/15 border border-rose-400/30 flex items-center justify-center text-[#FF8A80] mb-5">
+                        <i data-lucide="layers" className="w-5 h-5"></i>
+                      </div>
+                      <h3 className="text-xl font-black text-white mb-2">Unify your business infra</h3>
+                      <p className="text-xs sm:text-sm text-slate-400 leading-relaxed">
+                        기업렌탈, 카드매출연계, PG/VAN 결제망을 하나의 통합 정산 플랫폼으로 연결합니다.
+                      </p>
+                    </div>
+                    <div className="mt-7 p-4 rounded-2xl bg-black/40 border border-white/5 flex items-center justify-between">
+                      <div className="space-y-2 text-[11px] font-bold text-slate-300">
+                        <div className="px-2.5 py-1 rounded bg-white/5 border border-white/10">기업렌탈</div>
+                        <div className="px-2.5 py-1 rounded bg-white/5 border border-white/10">카드매출</div>
+                        <div className="px-2.5 py-1 rounded bg-white/5 border border-white/10">PG/VAN</div>
+                      </div>
+                      <div className="text-[#FF7A70] text-xs font-black">━━━━▶</div>
+                      <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-[#FF7A70]/30 to-[#E25555]/10 border border-[#FF7A70]/50 flex items-center justify-center shadow-[0_0_25px_rgba(226,85,85,0.3)]">
+                        <span className="font-black text-white text-sm">m.</span>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Card 2: 성장 곡선 차트 (+240%) */}
+                  <div className="dark-glass-card rounded-3xl p-7 flex flex-col justify-between">
+                    <div>
+                      <div className="w-10 h-10 rounded-xl bg-rose-500/15 border border-rose-400/30 flex items-center justify-center text-[#FF8A80] mb-5">
+                        <i data-lucide="trending-up" className="w-5 h-5"></i>
+                      </div>
+                      <h3 className="text-xl font-black text-white mb-2">Scale without CAPEX</h3>
+                      <p className="text-xs sm:text-sm text-slate-400 leading-relaxed">
+                        초기 설비투자 비용을 100% 운영 경비로 전환해 현금 유동성과 매출 성장을 극대화합니다.
+                      </p>
+                    </div>
+                    <div className="mt-7 p-4 rounded-2xl bg-black/40 border border-white/5 relative">
+                      <span className="inline-block px-2 py-0.5 rounded bg-[#E25555] text-white text-[10px] font-black mb-2">
+                        ↑ +240% GROWTH
+                      </span>
+                      <svg viewBox="0 0 240 80" className="w-full h-16 overflow-visible">
+                        <defs>
+                          <linearGradient id="growthGrad" x1="0" y1="0" x2="0" y2="1">
+                            <stop offset="0%" stopColor="#FF7A70" stopOpacity="0.45" />
+                            <stop offset="100%" stopColor="#FF7A70" stopOpacity="0" />
+                          </linearGradient>
+                        </defs>
+                        <path
+                          d="M0 68 Q 40 62, 70 46 T 140 34 T 200 16 L 240 6 L 240 80 L 0 80 Z"
+                          fill="url(#growthGrad)"
+                        />
+                        <path
+                          d="M0 68 Q 40 62, 70 46 T 140 34 T 200 16 L 240 6"
+                          fill="none"
+                          stroke="#FF7A70"
+                          strokeWidth="2.5"
+                        />
+                        <circle cx="200" cy="16" r="4" fill="#FFFFFF" stroke="#E25555" strokeWidth="2" />
+                      </svg>
+                    </div>
+                  </div>
+
+                  {/* Card 3: 리스크 제로 레이더 */}
+                  <div className="dark-glass-card rounded-3xl p-7 flex flex-col justify-between">
+                    <div>
+                      <div className="w-10 h-10 rounded-xl bg-rose-500/15 border border-rose-400/30 flex items-center justify-center text-[#FF8A80] mb-5">
+                        <i data-lucide="shield-check" className="w-5 h-5"></i>
+                      </div>
+                      <h3 className="text-xl font-black text-white mb-2">Zero risk settlement</h3>
+                      <p className="text-xs sm:text-sm text-slate-400 leading-relaxed">
+                        제조사는 납품 즉시 일시불 정산받고, 고객사는 매출 연동형 분납으로 리스크를 제거합니다.
+                      </p>
+                    </div>
+                    <div className="mt-7 p-4 rounded-2xl bg-black/40 border border-white/5 flex items-center justify-center h-28 relative">
+                      <div className="w-24 h-24 rounded-full border border-white/10 flex items-center justify-center">
+                        <div className="w-16 h-16 rounded-full border border-rose-400/25 flex items-center justify-center">
+                          <div className="w-9 h-9 rounded-full bg-rose-500/20 border border-[#FF7A70] flex items-center justify-center text-[#FF8A80]">
+                            <i data-lucide="check" className="w-4 h-4"></i>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </section>
+
+              {/* 3. 4대 핵심 비즈니스 서비스 소개 카드 섹션 */}
+              <section className="max-w-7xl mx-auto px-4 sm:px-6 pb-20">
+                <div className="flex flex-col sm:flex-row sm:items-end justify-between mb-10 gap-3">
+                  <div>
+                    <span className="text-xs font-black text-[#FF8A80] tracking-wider uppercase">CORE SOLUTIONS</span>
+                    <h2 className="text-2xl sm:text-4xl font-black text-white mt-1">
+                      비즈니스 성장을 위한 <span className="font-editorial italic font-normal text-[#FF8A80]">4대 핵심 서비스</span>
+                    </h2>
+                  </div>
+                  <p className="text-xs sm:text-sm text-slate-400">각 서비스를 선택하면 상세 도입 조건과 절차를 확인할 수 있습니다.</p>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+                  {Object.values(SERVICE_DETAILS).map((svc, idx) => (
+                    <div
+                      key={svc.id}
+                      onClick={() => {
+                        setActiveServiceKey(svc.id);
+                        setActivePage('service');
+                        window.scrollTo({ top: 0, behavior: 'smooth' });
+                      }}
+                      className="dark-glass-card rounded-3xl p-6 cursor-pointer flex flex-col justify-between group"
+                    >
+                      <div>
+                        <div className="flex items-center justify-between mb-4">
+                          <span className="text-xs font-black text-[#FF8A80]">0{idx + 1}</span>
+                          <i
+                            data-lucide="arrow-up-right"
+                            className="w-4 h-4 text-slate-500 group-hover:text-[#FF8A80] transition"
+                          ></i>
+                        </div>
+                        <h3 className="text-xl font-black text-white mb-2">{svc.name}</h3>
+                        <p className="text-xs text-slate-400 leading-relaxed mb-5">{svc.summary}</p>
+                      </div>
+                      <div className="pt-4 border-t border-white/10 flex flex-wrap gap-1.5">
+                        {svc.metrics.map((m, i) => (
+                          <span key={i} className="px-2.5 py-1 rounded-lg bg-white/5 text-[11px] font-bold text-slate-300">
+                            {m.value}
+                          </span>
+                        ))}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </section>
+
+              {/* 4. Monthly SHOP 섹션 (딥 에메랄드·틸 그라데이션 배색 + 내부 하단 업종별 특화 렌탈 기획전 롤링 배너 통합) */}
+              <section className="max-w-7xl mx-auto px-4 sm:px-6 pb-24">
+                <div className="rounded-[32px] bg-gradient-to-br from-[#0F292E] via-[#133B3F] to-[#0B171E] border border-emerald-400/25 p-8 sm:p-12 shadow-[0_28px_70px_-15px_rgba(16,185,129,0.22)]">
+                  <div className="max-w-3xl">
+                    <span className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-emerald-400/15 border border-emerald-300/30 text-emerald-200 text-xs font-black mb-4">
+                      <i data-lucide="shopping-bag" className="w-3.5 h-3.5"></i>
+                      <span>MONTHLY SHOP · CURATED B2B MARKETPLACE</span>
+                    </span>
+                    <h2 className="text-2xl sm:text-4xl font-black text-white leading-tight">
+                      렌탈 상품 스토어에서 직접 비교하고 계산하기 — Monthly SHOP
+                    </h2>
+                    <p className="text-sm sm:text-base text-emerald-100/80 mt-3 leading-relaxed">
+                      카드매출연계 패키지, 배달 오토바이, AI 서빙로봇, 제조 설비, 병·의원 인프라까지 카테고리별 월 납입금을 직접 시뮬레이션하고 신청하세요.
+                    </p>
+                    <div className="mt-7">
+                      <button
+                        onClick={() => {
+                          setActivePage('shop');
+                          window.scrollTo({ top: 0, behavior: 'smooth' });
+                        }}
+                        className="px-7 py-4 rounded-full bg-emerald-400 hover:bg-emerald-300 text-slate-950 text-sm font-black shadow-lg shadow-emerald-500/25 inline-flex items-center gap-2 transition"
+                      >
+                        <span>Monthly SHOP 입장하기</span>
+                        <i data-lucide="arrow-up-right" className="w-4 h-4"></i>
+                      </button>
+                    </div>
+                  </div>
+
+                  {/* 통합된 하단 롤링 프로모션 영역 */}
+                  <div className="mt-10 pt-8 border-t border-emerald-300/15">
+                    <div className="flex items-center justify-between mb-4">
+                      <div className="flex items-center gap-2.5">
+                        <span className="px-2.5 py-1 rounded-full bg-emerald-400/20 text-emerald-200 text-[11px] font-black">
+                          ROLLING PROMOTION
+                        </span>
+                        <h3 className="text-sm sm:text-base font-black text-white">업종별 특화 렌탈 기획전</h3>
+                      </div>
+                      <div className="flex items-center gap-1.5">
+                        <button
+                          onClick={() => setRollingIdx((prev) => (prev - 1 + ROLLING_BANNERS.length) % ROLLING_BANNERS.length)}
+                          className="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center"
+                        >
+                          <i data-lucide="chevron-left" className="w-4 h-4"></i>
+                        </button>
+                        <button
+                          onClick={() => setRollingIdx((prev) => (prev + 1) % ROLLING_BANNERS.length)}
+                          className="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center"
+                        >
+                          <i data-lucide="chevron-right" className="w-4 h-4"></i>
+                        </button>
+                      </div>
+                    </div>
+
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                      {[0, 1, 2].map((offset) => {
+                        const item = ROLLING_BANNERS[(rollingIdx + offset) % ROLLING_BANNERS.length];
+                        const isCenter = offset === 1;
+                        return (
+                          <div
+                            key={`${item.id}-${offset}`}
+                            onClick={() => openLandingBySlug(item.targetLandingSlug)}
+                            className={`rounded-2xl p-6 cursor-pointer transition border ${
+                              isCenter
+                                ? 'bg-[#091518]/90 border-emerald-300/50 shadow-xl'
+                                : 'bg-black/30 border-white/10 hover:border-emerald-300/30 opacity-85 hover:opacity-100'
+                            }`}
+                          >
+                            <span className="inline-block px-2.5 py-0.5 rounded-full bg-emerald-400/15 text-emerald-300 text-[11px] font-black mb-2.5">
+                              {item.tag}
+                            </span>
+                            <h4 className="text-base sm:text-lg font-black text-white mb-1.5">{item.title}</h4>
+                            <p className="text-xs text-slate-300 leading-relaxed mb-4">{item.desc}</p>
+                            <span className="text-xs font-black text-emerald-300 inline-flex items-center gap-1">
+                              <span>전용 랜딩페이지 바로가기</span>
+                              <i data-lucide="arrow-up-right" className="w-3.5 h-3.5"></i>
+                            </span>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
+                </div>
+              </section>
+
+              {/* 5. 각 서비스 상담신청 섹션 (서비스별 콤보박스 구분) */}
+              <section ref={consultSectionRef} className="max-w-5xl mx-auto px-4 sm:px-6 pb-24">
+                <div className="dark-glass-card rounded-[32px] p-7 sm:p-11">
+                  <div className="text-center max-w-xl mx-auto mb-8">
+                    <span className="text-xs font-black text-[#FF8A80] uppercase">SERVICE CONSULTATION</span>
+                    <h2 className="text-2xl sm:text-3xl font-black text-white mt-1.5">서비스별 맞춤 상담신청</h2>
+                    <p className="text-xs sm:text-sm text-slate-400 mt-2">
+                      희망하시는 서비스를 선택해 주시면 전담 매니저가 최적의 한도와 조건을 안내해 드립니다.
+                    </p>
+                  </div>
+
+                  <form onSubmit={handleServiceConsultSubmit} className="space-y-4">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                      <div>
+                        <label className="block text-xs font-bold text-slate-300 mb-1.5">상담 희망 서비스 선택 *</label>
+                        <select
+                          value={consultServiceType}
+                          onChange={(e) => setConsultServiceType(e.target.value)}
+                          className="w-full bg-[#12161F] border border-white/15 rounded-xl px-4 py-3 text-sm font-bold text-white focus:outline-none focus:border-[#FF7A70]"
+                        >
+                          <option value="기업렌탈서비스">기업렌탈서비스</option>
+                          <option value="카드매출렌탈">카드매출렌탈</option>
+                          <option value="PG/VAN">PG/VAN</option>
+                          <option value="제품 렌탈화">제품 렌탈화</option>
+                          <option value="Monthly SHOP 상품문의">Monthly SHOP 상품문의</option>
+                        </select>
+                      </div>
+                      <div>
+                        <label className="block text-xs font-bold text-slate-300 mb-1.5">회사명 / 상호명</label>
+                        <input
+                          type="text"
+                          value={consultCompany}
+                          onChange={(e) => setConsultCompany(e.target.value)}
+                          placeholder="(주)렌드마켓 / 매장명"
+                          className="w-full bg-[#12161F] border border-white/15 rounded-xl px-4 py-3 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-[#FF7A70]"
+                        />
+                      </div>
+                    </div>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                      <div>
+                        <label className="block text-xs font-bold text-slate-300 mb-1.5">담당자 성함 *</label>
+                        <input
+                          type="text"
+                          value={consultName}
+                          onChange={(e) => setConsultName(e.target.value)}
+                          placeholder="홍길동"
+                          className="w-full bg-[#12161F] border border-white/15 rounded-xl px-4 py-3 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-[#FF7A70]"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-xs font-bold text-slate-300 mb-1.5">연락처 *</label>
+                        <input
+                          type="tel"
+                          value={consultPhone}
+                          onChange={(e) => setConsultPhone(formatPhone(e.target.value))}
+                          placeholder="010-0000-0000"
+                          className="w-full bg-[#12161F] border border-white/15 rounded-xl px-4 py-3 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-[#FF7A70]"
+                        />
+                      </div>
+                    </div>
+
+                    <div>
+                      <label className="block text-xs font-bold text-slate-300 mb-1.5">문의 및 도입 희망 내용</label>
+                      <textarea
+                        rows="3"
+                        value={consultMemo}
+                        onChange={(e) => setConsultMemo(e.target.value)}
+                        placeholder="도입 희망 품목, 수량, 예상 예산 등을 간략히 적어주세요."
+                        className="w-full bg-[#12161F] border border-white/15 rounded-xl px-4 py-3 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-[#FF7A70]"
+                      ></textarea>
+                    </div>
+
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pt-2">
+                      <label className="inline-flex items-center gap-2 text-xs text-slate-300 cursor-pointer">
+                        <input
+                          type="checkbox"
+                          checked={consultAgree}
+                          onChange={(e) => setConsultAgree(e.target.checked)}
+                          className="w-4 h-4 accent-[#E25555]"
+                        />
+                        <span>개인정보 수집 및 이용에 동의합니다.</span>
+                        <button
+                          type="button"
+                          onClick={() => setPrivacyModalOpen(true)}
+                          className="underline text-slate-200 hover:text-white font-bold"
+                        >
+                          [내용확인]
+                        </button>
+                      </label>
+
+                      <button
+                        type="submit"
+                        className="coral-glow-btn px-8 py-3.5 rounded-xl text-white text-sm font-black shrink-0"
+                      >
+                        맞춤 상담신청 접수하기
+                      </button>
+                    </div>
+                  </form>
+                </div>
+              </section>
+
+              {/* 6. FAQ 섹션 (서비스별 탭 구분, 여유로운 상하 패딩, 배지 너비 통일로 질문 시작점 일직선 정렬, 호버 강조) */}
+              <section className="max-w-5xl mx-auto px-4 sm:px-6 pb-24">
+                <div className="text-center mb-8">
+                  <span className="text-xs font-black text-[#FF8A80] uppercase">FREQUENTLY ASKED QUESTIONS</span>
+                  <h2 className="text-2xl sm:text-3xl font-black text-white mt-1.5">자주 묻는 질문</h2>
+                </div>
+
+                {/* 서비스별 탭 메뉴 */}
+                <div className="flex flex-wrap justify-center gap-2 mb-8">
+                  {['전체', '기업렌탈', '카드매출렌탈', 'PG/VAN', '제품 렌탈화'].map((tab) => (
+                    <button
+                      key={tab}
+                      onClick={() => setFaqTab(tab)}
+                      className={`px-5 py-2.5 rounded-full text-xs sm:text-sm font-extrabold transition ${
+                        faqTab === tab
+                          ? 'bg-[#E25555] text-white shadow-lg shadow-rose-600/30'
+                          : 'bg-white/[0.05] text-slate-400 hover:bg-white/[0.1] hover:text-white border border-white/10'
+                      }`}
+                    >
+                      {tab}
+                    </button>
+                  ))}
+                </div>
+
+                {/* FAQ 아코디언 리스트 */}
+                <div className="space-y-4">
+                  {filteredFaqItems.map((item) => {
+                    const isOpen = openFaqId === item.id;
+                    return (
+                      <div
+                        key={item.id}
+                        className={`rounded-2xl border transition-all duration-200 overflow-hidden ${
+                          isOpen
+                            ? 'bg-white/[0.07] border-[#FF7A70]/60 shadow-[0_12px_32px_-8px_rgba(226,85,85,0.25)]'
+                            : 'bg-[#10141C] border-white/10 hover:bg-white/[0.06] hover:border-[#FF7A70]/55'
+                        }`}
+                      >
+                        <button
+                          type="button"
+                          onClick={() => setOpenFaqId(isOpen ? null : item.id)}
+                          className="w-full px-5 sm:px-7 py-5 sm:py-6 flex items-center justify-between gap-4 text-left group"
+                        >
+                          <div className="flex items-center gap-4 sm:gap-5 min-w-0">
+                            <span className="w-24 sm:w-28 shrink-0 text-center py-1.5 rounded-full bg-rose-500/15 border border-rose-400/25 text-[#FF8A80] text-xs font-black">
+                              {item.category}
+                            </span>
+                            <span className="text-sm sm:text-base font-extrabold text-white group-hover:text-[#FF9E96] transition leading-snug">
+                              {item.q}
+                            </span>
+                          </div>
+                          <i
+                            data-lucide={isOpen ? 'chevron-up' : 'chevron-down'}
+                            className="w-5 h-5 text-slate-400 group-hover:text-[#FF8A80] shrink-0 transition"
+                          ></i>
+                        </button>
+                        {isOpen && (
+                          <div className="px-5 sm:px-7 pb-6 pt-1 text-xs sm:text-sm text-slate-300 leading-relaxed border-t border-white/10 bg-black/25">
+                            <div className="sm:pl-[132px] pt-3">{item.a}</div>
+                          </div>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+              </section>
+            </main>
+          )}
+
+          {/* ================================================================= */}
+          {/* VIEW 2: 각 서비스별 상세 소개 페이지 */}
+          {/* ================================================================= */}
+          {activePage === 'service' && (
+            <main className="flex-1 pt-32 pb-24 bg-[#090B0E] text-white">
+              <div className="max-w-6xl mx-auto px-4 sm:px-6 animate-fade-in">
+                <div className="flex flex-wrap items-center justify-between gap-3 mb-8 pb-4 border-b border-white/10">
+                  <div className="flex items-center gap-2 text-xs font-bold text-slate-400">
+                    <button onClick={() => setActivePage('home')} className="hover:text-white">
+                      홈
+                    </button>
+                    <span>/</span>
+                    <span>서비스 소개</span>
+                    <span>/</span>
+                    <span className="text-[#FF8A80] font-black">{activeService.name}</span>
+                  </div>
+                  <div className="flex flex-wrap gap-1.5">
+                    {Object.values(SERVICE_DETAILS).map((svc) => (
+                      <button
+                        key={svc.id}
+                        onClick={() => setActiveServiceKey(svc.id)}
+                        className={`px-3.5 py-1.5 rounded-full text-xs font-extrabold transition ${
+                          activeServiceKey === svc.id
+                            ? 'bg-[#E25555] text-white'
+                            : 'bg-white/5 text-slate-400 hover:bg-white/10 hover:text-white'
+                        }`}
+                      >
+                        {svc.name}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center mb-16">
+                  <div className="lg:col-span-7 space-y-5">
+                    <span className="inline-block px-3 py-1 rounded-full bg-rose-500/15 border border-rose-400/30 text-[#FF8A80] text-xs font-black">
+                      {activeService.engName}
+                    </span>
+                    <h1 className="text-3xl sm:text-5xl font-black leading-tight whitespace-pre-line">
+                      {activeService.heroTitle}
+                    </h1>
+                    <p className="text-sm sm:text-base text-slate-300 leading-relaxed">{activeService.heroDesc}</p>
+                    <div className="flex flex-wrap gap-3 pt-2">
+                      <button
+                        onClick={() => {
+                          setConsultServiceType(activeService.name);
+                          scrollToMainConsult();
+                        }}
+                        className="coral-glow-btn px-7 py-3.5 rounded-full text-white text-sm font-black"
+                      >
+                        {activeService.name} 맞춤 견적 신청
+                      </button>
+                      <button
+                        onClick={() => {
+                          setActivePage('shop');
+                          window.scrollTo({ top: 0, behavior: 'smooth' });
+                        }}
+                        className="px-6 py-3.5 rounded-full bg-white/10 hover:bg-white/15 text-white text-sm font-bold"
+                      >
+                        Monthly SHOP 상품 보기
+                      </button>
+                    </div>
+                  </div>
+                  <div className="lg:col-span-5">
+                    <div className="rounded-3xl overflow-hidden border border-white/15 shadow-2xl">
+                      <img src={activeService.heroImage} alt={activeService.name} className="w-full h-72 sm:h-80 object-cover" />
+                    </div>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-16">
+                  {activeService.metrics.map((m, idx) => (
+                    <div key={idx} className="dark-glass-card rounded-2xl p-6 text-center">
+                      <span className="text-xs font-bold text-slate-400">{m.label}</span>
+                      <p className="text-2xl font-black text-[#FF8A80] mt-1.5">{m.value}</p>
+                    </div>
+                  ))}
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-16">
+                  {activeService.features.map((f, idx) => (
+                    <div key={idx} className="dark-glass-card rounded-3xl p-7">
+                      <span className="text-xs font-black text-[#FF7A70]">FEATURE 0{idx + 1}</span>
+                      <h3 className="text-lg font-black text-white mt-2 mb-2.5">{f.title}</h3>
+                      <p className="text-sm text-slate-400 leading-relaxed">{f.desc}</p>
+                    </div>
+                  ))}
+                </div>
+
+                <div className="dark-glass-card rounded-3xl p-8">
+                  <h3 className="text-xl font-black text-white mb-6">도입 및 정산 프로세스</h3>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+                    {activeService.process.map((p) => (
+                      <div key={p.step} className="p-5 rounded-2xl bg-white/[0.04] border border-white/10">
+                        <span className="text-xs font-black text-[#FF8A80]">STEP {p.step}</span>
+                        <h4 className="text-base font-black text-white mt-1.5 mb-1">{p.title}</h4>
+                        <p className="text-xs text-slate-400 leading-relaxed">{p.desc}</p>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            </main>
+          )}
+
+          {/* ================================================================= */}
+          {/* VIEW 3: Monthly SHOP (밝은 커머스 마켓플레이스 + 월 납입금 시뮬레이터) */}
+          {/* ================================================================= */}
+          {activePage === 'shop' && (
+            <main className="flex-1 pt-32 pb-24 bg-slate-50 text-slate-900">
+              <div className="max-w-7xl mx-auto px-4 sm:px-6 animate-fade-in">
+                <div className="rounded-3xl bg-gradient-to-r from-[#0D2B2E] via-[#133E42] to-[#0A191E] text-white p-8 sm:p-10 mb-8 shadow-xl">
+                  <span className="inline-block px-3 py-1 rounded-full bg-emerald-400/20 text-emerald-200 text-xs font-black mb-3">
+                    MONTHLY SHOP · B2B CURATED CATALOG
+                  </span>
+                  <h1 className="text-3xl sm:text-4xl font-black">비즈니스 맞춤형 렌탈 상품 스토어</h1>
+                  <p className="text-sm text-emerald-100/85 mt-2">
+                    초기 자본 부담 없이 도입 가능한 카테고리별 핵심 자산과 월 예상 납입금을 직접 비교해 보세요.
+                  </p>
+                </div>
+
+                <div className="bg-white rounded-3xl p-5 border border-slate-200 shadow-sm mb-8 space-y-4">
+                  <div className="flex flex-col md:flex-row gap-3 justify-between">
+                    <div className="relative flex-1">
+                      <input
+                        type="text"
+                        value={shopSearch}
+                        onChange={(e) => setShopSearch(e.target.value)}
+                        placeholder="상품명, 업종, 키워드 검색 (예: 오토바이, 서빙로봇, 카드매출, 지게차)"
+                        className="w-full pl-4 pr-10 py-3 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-emerald-600"
+                      />
+                    </div>
+                    <select
+                      value={shopSort}
+                      onChange={(e) => setShopSort(e.target.value)}
+                      className="px-4 py-3 rounded-xl border border-slate-200 text-xs font-extrabold text-slate-700 bg-white"
+                    >
+                      <option value="popular">추천순 정렬</option>
+                      <option value="priceAsc">기준가 낮은순</option>
+                      <option value="priceDesc">기준가 높은순</option>
+                    </select>
+                  </div>
+
+                  <div className="flex flex-wrap gap-2">
+                    {[
+                      '전체',
+                      '카드매출연계',
+                      '오토바이·모빌리티',
+                      '업소용·무인화',
+                      '제조·물류설비',
+                      '병/의원·에스테틱',
+                      '오피스·기업렌탈'
+                    ].map((cat) => (
+                      <button
+                        key={cat}
+                        onClick={() => setShopCategory(cat)}
+                        className={`px-4 py-2 rounded-full text-xs font-extrabold transition ${
+                          shopCategory === cat
+                            ? 'bg-slate-900 text-white'
+                            : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                        }`}
+                      >
+                        {cat}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                  {filteredShopProducts.map((prod) => (
+                    <div
+                      key={prod.id}
+                      onClick={() => setSelectedShopProduct(prod)}
+                      className="shop-card bg-white rounded-3xl overflow-hidden border border-slate-200 shadow-sm cursor-pointer flex flex-col justify-between"
+                    >
+                      <div>
+                        <div className="relative h-52 overflow-hidden bg-slate-100">
+                          <img src={prod.thumbnail} alt={prod.name} className="w-full h-full object-cover" />
+                          <span className="absolute top-3 left-3 px-3 py-1 rounded-full bg-slate-950/85 text-white text-[11px] font-black">
+                            {prod.badge}
+                          </span>
+                        </div>
+                        <div className="p-6">
+                          <span className="text-[11px] font-black text-emerald-700">{prod.category}</span>
+                          <h3 className="text-lg font-black text-slate-950 mt-1 mb-2">{prod.name}</h3>
+                          <p className="text-xs text-slate-500 leading-relaxed mb-4">{prod.tagline}</p>
+                          <div className="flex flex-wrap gap-1.5">
+                            {prod.specs.map((sp, i) => (
+                              <span
+                                key={i}
+                                className="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 text-[11px] font-bold"
+                              >
+                                {sp}
+                              </span>
+                            ))}
+                          </div>
+                        </div>
+                      </div>
+                      <div className="px-6 py-4 bg-slate-50 border-t border-slate-100 flex items-center justify-between">
+                        <div>
+                          <span className="text-[10px] text-slate-400 block">예상 월 구독료</span>
+                          <span className="text-base font-black text-[#E25555]">{prod.monthlyEst}</span>
+                        </div>
+                        <span className="px-4 py-2 rounded-xl bg-slate-900 text-white text-xs font-black">
+                          계산기 · 상세보기
+                        </span>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+
+                {selectedShopProduct && (
+                  <div className="fixed inset-0 z-50 bg-black/65 backdrop-blur-sm flex items-center justify-center p-4">
+                    <div className="bg-white rounded-3xl max-w-2xl w-full overflow-hidden shadow-2xl animate-fade-in">
+                      <div className="relative h-56">
+                        <img
+                          src={selectedShopProduct.thumbnail}
+                          alt={selectedShopProduct.name}
+                          className="w-full h-full object-cover"
+                        />
+                        <button
+                          onClick={() => setSelectedShopProduct(null)}
+                          className="absolute top-4 right-4 w-9 h-9 rounded-full bg-black/70 text-white flex items-center justify-center"
+                        >
+                          <i data-lucide="x" className="w-5 h-5"></i>
+                        </button>
+                      </div>
+                      <div className="p-6 sm:p-8 space-y-5">
+                        <div>
+                          <span className="text-xs font-black text-emerald-700">{selectedShopProduct.category}</span>
+                          <h3 className="text-2xl font-black text-slate-950 mt-1">{selectedShopProduct.name}</h3>
+                          <p className="text-sm text-slate-600 mt-2">{selectedShopProduct.desc}</p>
+                        </div>
+
+                        <div className="p-5 rounded-2xl bg-slate-100 space-y-3">
+                          <div className="flex items-center justify-between">
+                            <span className="text-xs font-black text-slate-700">렌탈 기간별 월 납입금 시뮬레이터</span>
+                            <div className="flex gap-1.5">
+                              {[24, 36, 48, 60].map((m) => (
+                                <button
+                                  key={m}
+                                  onClick={() => setCalcMonths(m)}
+                                  className={`px-3 py-1 rounded-lg text-xs font-black ${
+                                    calcMonths === m ? 'bg-slate-900 text-white' : 'bg-white text-slate-600'
+                                  }`}
+                                >
+                                  {m}개월
+                                </button>
+                              ))}
+                            </div>
+                          </div>
+                          <div className="flex items-baseline justify-between pt-2 border-t border-slate-200">
+                            <span className="text-xs text-slate-500">기준가 {selectedShopProduct.basePrice.toLocaleString()}원 기준</span>
+                            <span className="text-2xl font-black text-[#E25555]">
+                              월 {Math.round((selectedShopProduct.basePrice * 1.12) / calcMonths).toLocaleString()}원
+                            </span>
+                          </div>
+                        </div>
+
+                        <div className="flex gap-3">
+                          <button
+                            onClick={() => {
+                              setMobileQuickOpen(true);
+                              setSelectedShopProduct(null);
+                              showToast('하단 빠른상담 창에 해당 상품이 자동 연결되었습니다.');
+                            }}
+                            className="flex-1 py-3.5 rounded-xl bg-[#E25555] hover:bg-rose-600 text-white text-sm font-black"
+                          >
+                            이 상품으로 빠른상담 신청하기
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                )}
+              </div>
+            </main>
+          )}
+
+          {/* ================================================================= */}
+          {/* VIEW 4: 업종별 컨셉 랜딩페이지 (/l/motorcycle 등) */}
+          {/* ================================================================= */}
+          {activePage === 'landing' && activeLanding && (
+            <main className="flex-1 pt-32 pb-24 bg-[#090B0E] text-white">
+              <div className="max-w-5xl mx-auto px-4 sm:px-6 space-y-12 animate-fade-in">
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <button
+                    onClick={() => setActivePage('home')}
+                    className="text-xs font-bold text-slate-400 hover:text-white flex items-center gap-1.5"
+                  >
+                    <i data-lucide="arrow-left" className="w-4 h-4"></i>
+                    <span>monthly. 메인으로 돌아가기</span>
+                  </button>
+                  <div className="flex flex-wrap gap-1.5">
+                    {landings
+                      .filter((l) => l.isVisible)
+                      .map((l) => (
+                        <button
+                          key={l.id}
+                          onClick={() => openLandingBySlug(l.slug)}
+                          className={`px-3 py-1 rounded-full text-xs font-extrabold ${
+                            l.id === activeLanding.id ? 'bg-[#E25555] text-white' : 'bg-white/10 text-slate-300'
+                          }`}
+                        >
+                          {l.industry}
+                        </button>
+                      ))}
+                  </div>
+                </div>
+
+                <div className="rounded-2xl bg-rose-500/15 border border-rose-400/30 px-5 py-3 text-center text-xs sm:text-sm font-black text-[#FF8A80]">
+                  {activeLanding.promoBanner}
+                </div>
+
+                <div className="text-center space-y-5">
+                  <span className="inline-block px-3.5 py-1 rounded-full bg-white/10 text-xs font-black text-slate-200">
+                    {activeLanding.badge}
+                  </span>
+                  <h1 className="text-3xl sm:text-5xl font-black leading-tight whitespace-pre-line">
+                    {activeLanding.heroTitle}
+                  </h1>
+                  <p className="text-sm sm:text-lg text-slate-300 max-w-2xl mx-auto">{activeLanding.heroSub}</p>
+                  <div className="pt-2">
+                    <button
+                      onClick={() => setMobileQuickOpen(true)}
+                      className="coral-glow-btn px-8 py-4 rounded-full text-white text-sm font-black"
+                    >
+                      {activeLanding.industry} 전용 혜택 상담받기
+                    </button>
+                  </div>
+                </div>
+
+                <div className="rounded-3xl overflow-hidden border border-white/15 shadow-2xl">
+                  <img src={activeLanding.heroImage} alt={activeLanding.title} className="w-full h-72 sm:h-96 object-cover" />
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                  {activeLanding.points.map((pt, i) => (
+                    <div key={i} className="dark-glass-card rounded-3xl p-7">
+                      <span className="text-xs font-black text-[#FF8A80]">{pt.tag}</span>
+                      <h3 className="text-lg font-black text-white mt-2 mb-2">{pt.title}</h3>
+                      <p className="text-sm text-slate-400 leading-relaxed">{pt.desc}</p>
+                    </div>
+                  ))}
+                </div>
+
+                <div className="dark-glass-card rounded-3xl p-8">
+                  <h3 className="text-lg font-black text-white mb-6 text-center">간편 도입 3단계 프로세스</h3>
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    {activeLanding.steps.map((st) => (
+                      <div key={st.num} className="p-5 rounded-2xl bg-white/[0.04] border border-white/10 text-center">
+                        <span className="text-xs font-black text-[#FF8A80]">STEP {st.num}</span>
+                        <h4 className="text-base font-black text-white mt-1">{st.title}</h4>
+                        <p className="text-xs text-slate-400 mt-1">{st.desc}</p>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            </main>
+          )}
+
+          {/* ================================================================= */}
+          {/* VIEW 5: 관리자 통합 백오피스 (/admin 접속 + lendmarketkor@gmail.com 인증 필수) */}
+          {/* ================================================================= */}
+          {activePage === 'admin' && !isAdminAuthenticated && (
+            <main className="flex-1 pt-36 pb-24 bg-[#090B0E] text-white flex items-center justify-center px-4">
+              <div className="dark-glass-card max-w-md w-full rounded-3xl p-8 animate-fade-in">
+                <div className="text-center mb-6">
+                  <MonthlyLogo className="h-8 mx-auto mb-4" dark={true} />
+                  <span className="px-3 py-1 rounded-full bg-rose-500/20 text-[#FF8A80] text-[11px] font-black">
+                    ADMIN AUTHENTICATION (/admin)
+                  </span>
+                  <h1 className="text-xl font-black text-white mt-3">관리자 계정 인증</h1>
+                  <p className="text-xs text-slate-400 mt-1">
+                    허용된 공식 관리자 이메일(lendmarketkor@gmail.com)로 로그인하세요.
+                  </p>
+                </div>
+
+                <form onSubmit={handleAdminLogin} className="space-y-4">
+                  <div>
+                    <label className="block text-xs font-bold text-slate-300 mb-1.5">관리자 이메일 계정</label>
+                    <input
+                      type="email"
+                      value={adminEmailInput}
+                      onChange={(e) => setAdminEmailInput(e.target.value)}
+                      placeholder="lendmarketkor@gmail.com"
+                      className="w-full bg-[#12161F] border border-white/15 rounded-xl px-4 py-3 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-[#FF7A70]"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-bold text-slate-300 mb-1.5">비밀번호</label>
+                    <input
+                      type="password"
+                      value={adminPasswordInput}
+                      onChange={(e) => setAdminPasswordInput(e.target.value)}
+                      placeholder="관리자 비밀번호 입력"
+                      className="w-full bg-[#12161F] border border-white/15 rounded-xl px-4 py-3 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-[#FF7A70]"
+                    />
+                  </div>
+                  {adminAuthError && (
+                    <p className="text-xs font-bold text-[#FF8A80] bg-rose-500/10 border border-rose-500/30 rounded-xl px-3.5 py-2.5">
+                      {adminAuthError}
+                    </p>
+                  )}
+                  <button
+                    type="submit"
+                    className="coral-glow-btn w-full py-3.5 rounded-xl text-white text-sm font-black"
+                  >
+                    관리자 인증 및 입장
+                  </button>
+                </form>
+              </div>
+            </main>
+          )}
+
+          {activePage === 'admin' && isAdminAuthenticated && (
+            <main className="flex-1 pt-32 pb-24 bg-slate-100 text-slate-900">
+              <div className="max-w-7xl mx-auto px-4 sm:px-6 animate-fade-in">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+                  <div>
+                    <div className="flex items-center gap-2">
+                      <span className="text-xs font-black text-[#E25555] uppercase">MONTHLY ADMIN BACKOFFICE</span>
+                      <span className="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 text-[10px] font-black">
+                        인증계정: lendmarketkor@gmail.com
+                      </span>
+                    </div>
+                    <h1 className="text-2xl sm:text-3xl font-black text-slate-950 mt-1">통합 사이트 및 랜딩페이지 관리자</h1>
+                  </div>
+                  <div className="flex flex-wrap gap-2">
+                    {[
+                      { id: 'stats', label: '1. 사이트 접속통계' },
+                      { id: 'leads', label: `2. 상담접수 통합관리 (${leads.length})` },
+                      { id: 'products', label: '3. 렌탈상품 등록관리' },
+                      { id: 'landings', label: '4. 랜딩페이지 제작/관리' },
+                      { id: 'hero', label: '5. 히어로 영상/배너 관리' }
+                    ].map((t) => (
+                      <button
+                        key={t.id}
+                        onClick={() => setAdminTab(t.id)}
+                        className={`px-4 py-2 rounded-xl text-xs font-black transition ${
+                          adminTab === t.id
+                            ? 'bg-slate-900 text-white shadow-md'
+                            : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-50'
+                        }`}
+                      >
+                        {t.label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                {/* 1. 사이트 접속통계 */}
+                {adminTab === 'stats' && (
+                  <div className="space-y-6">
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-5">
+                      <div className="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm">
+                        <span className="text-xs font-bold text-slate-500">메인 + 랜딩 누적 유입수(PV)</span>
+                        <p className="text-3xl font-black text-slate-950 mt-2">
+                          {(3420 + totalLandingViews).toLocaleString()}회
+                        </p>
+                      </div>
+                      <div className="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm">
+                        <span className="text-xs font-bold text-slate-500">누적 상담 전환 건수</span>
+                        <p className="text-3xl font-black text-[#E25555] mt-2">
+                          {(leads.length + totalLandingLeads).toLocaleString()}건
+                        </p>
+                      </div>
+                      <div className="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm">
+                        <span className="text-xs font-bold text-slate-500">평균 랜딩페이지 전환율(CVR)</span>
+                        <p className="text-3xl font-black text-indigo-600 mt-2">
+                          {totalLandingViews > 0 ? ((totalLandingLeads / totalLandingViews) * 100).toFixed(1) : '0.0'}%
+                        </p>
+                      </div>
+                    </div>
+
+                    <div className="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm overflow-x-auto">
+                      <h3 className="text-base font-black text-slate-900 mb-4">메인 및 업종별 랜딩페이지 접속·전환 통계</h3>
+                      <table className="w-full text-left text-xs">
+                        <thead>
+                          <tr className="border-b border-slate-200 text-slate-500">
+                            <th className="py-3 px-3">페이지 구분</th>
+                            <th className="py-3 px-3">경로 (URL)</th>
+                            <th className="py-3 px-3">노출 상태</th>
+                            <th className="py-3 px-3">누적 조회수(PV)</th>
+                            <th className="py-3 px-3">상담 전환수</th>
+                            <th className="py-3 px-3">전환율(CVR)</th>
+                          </tr>
+                        </thead>
+                        <tbody className="divide-y divide-slate-100">
+                          <tr className="bg-slate-50/70">
+                            <td className="py-3 px-3 font-black text-slate-900">monthly. 메인 통합 홈페이지</td>
+                            <td className="py-3 px-3 font-bold text-slate-600">/</td>
+                            <td className="py-3 px-3">
+                              <span className="px-2 py-0.5 rounded bg-emerald-100 text-emerald-700 font-black">기본 노출</span>
+                            </td>
+                            <td className="py-3 px-3 font-bold">3,420회</td>
+                            <td className="py-3 px-3 font-black text-[#E25555]">{leads.length}건</td>
+                            <td className="py-3 px-3 font-bold text-indigo-600">
+                              {((leads.length / 3420) * 100).toFixed(1)}%
+                            </td>
+                          </tr>
+                          {landings.map((l) => (
+                            <tr key={l.id}>
+                              <td className="py-3 px-3 font-bold text-slate-900">{l.industry} — {l.title}</td>
+                              <td className="py-3 px-3 text-indigo-600 font-bold">/l/{l.slug}</td>
+                              <td className="py-3 px-3">
+                                <span
+                                  className={`px-2 py-0.5 rounded font-black ${
+                                    l.isVisible ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-200 text-slate-600'
+                                  }`}
+                                >
+                                  {l.isVisible ? '노출중' : '비노출'}
+                                </span>
+                              </td>
+                              <td className="py-3 px-3 font-bold">{(l.views || 0).toLocaleString()}회</td>
+                              <td className="py-3 px-3 font-black text-[#E25555]">{l.leads || 0}건</td>
+                              <td className="py-3 px-3 font-bold text-indigo-600">
+                                {l.views > 0 ? (((l.leads || 0) / l.views) * 100).toFixed(1) : '0.0'}%
+                              </td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  </div>
+                )}
+
+                {/* 2. 상담접수 통합관리 (이름/연락처/상태/삭제 관리) */}
+                {adminTab === 'leads' && (
+                  <div className="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm overflow-x-auto">
+                    <h3 className="text-base font-black text-slate-900 mb-4">
+                      상담접수 통합 DB 리스트 (이름 · 연락처 · 진행상태 관리)
+                    </h3>
+                    <table className="w-full text-left text-xs">
+                      <thead>
+                        <tr className="border-b border-slate-200 text-slate-500">
+                          <th className="py-3 px-3">접수일시</th>
+                          <th className="py-3 px-3">유입 경로</th>
+                          <th className="py-3 px-3">문의 서비스 / 상품</th>
+                          <th className="py-3 px-3">신청자 이름</th>
+                          <th className="py-3 px-3">연락처</th>
+                          <th className="py-3 px-3">진행상태</th>
+                          <th className="py-3 px-3">관리</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-slate-100">
+                        {leads.map((ld) => (
+                          <tr key={ld.id} className="hover:bg-slate-50">
+                            <td className="py-3 px-3 text-slate-500">{ld.createdAt}</td>
+                            <td className="py-3 px-3 font-bold text-indigo-600">{ld.source}</td>
+                            <td className="py-3 px-3">
+                              <div className="flex items-center gap-2.5">
+                                <img src={ld.thumbnail} alt="" className="w-8 h-8 rounded-lg object-cover" />
+                                <div>
+                                  <span className="font-black text-slate-900 block">{ld.itemTitle}</span>
+                                  <span className="text-[11px] text-slate-500">{ld.memo}</span>
+                                </div>
+                              </div>
+                            </td>
+                            <td className="py-3 px-3 font-bold text-slate-900">{ld.name}</td>
+                            <td className="py-3 px-3 font-black text-[#E25555]">{ld.phone}</td>
+                            <td className="py-3 px-3">
+                              <button
+                                onClick={() =>
+                                  setLeads((prev) =>
+                                    prev.map((item) =>
+                                      item.id === ld.id
+                                        ? { ...item, status: item.status === '상담완료' ? '상담대기' : '상담완료' }
+                                        : item
+                                    )
+                                  )
+                                }
+                                className={`px-2.5 py-1 rounded-lg text-[11px] font-black ${
+                                  ld.status === '상담완료'
+                                    ? 'bg-emerald-100 text-emerald-700'
+                                    : 'bg-amber-100 text-amber-800'
+                                }`}
+                              >
+                                {ld.status || '상담대기'}
+                              </button>
+                            </td>
+                            <td className="py-3 px-3">
+                              <button
+                                onClick={() => setLeads((prev) => prev.filter((item) => item.id !== ld.id))}
+                                className="px-2.5 py-1 rounded-lg bg-rose-50 text-rose-600 text-[11px] font-bold hover:bg-rose-100"
+                              >
+                                삭제
+                              </button>
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                )}
+
+                {/* 3. 렌탈상품 등록관리 */}
+                {adminTab === 'products' && (
+                  <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                    <form
+                      onSubmit={handleAddShopProduct}
+                      className="lg:col-span-5 bg-white rounded-3xl p-6 border border-slate-200 shadow-sm space-y-4"
+                    >
+                      <h3 className="text-base font-black text-slate-900">Monthly SHOP 신규 렌탈상품 등록</h3>
+                      <div>
+                        <label className="block text-xs font-bold text-slate-600 mb-1">카테고리</label>
+                        <select
+                          value={newProdCategory}
+                          onChange={(e) => setNewProdCategory(e.target.value)}
+                          className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs font-bold"
+                        >
+                          <option value="카드매출연계">카드매출연계</option>
+                          <option value="오토바이·모빌리티">오토바이·모빌리티</option>
+                          <option value="업소용·무인화">업소용·무인화</option>
+                          <option value="제조·물류설비">제조·물류설비</option>
+                          <option value="병/의원·에스테틱">병/의원·에스테틱</option>
+                          <option value="오피스·기업렌탈">오피스·기업렌탈</option>
+                        </select>
+                      </div>
+                      <div>
+                        <label className="block text-xs font-bold text-slate-600 mb-1">상품명 *</label>
+                        <input
+                          type="text"
+                          value={newProdName}
+                          onChange={(e) => setNewProdName(e.target.value)}
+                          placeholder="예: 산업용 협동로봇 팔레타이징 패키지"
+                          className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs"
+                        />
+                      </div>
+                      <div className="grid grid-cols-2 gap-3">
+                        <div>
+                          <label className="block text-xs font-bold text-slate-600 mb-1">기준 공급가(원)</label>
+                          <input
+                            type="number"
+                            value={newProdPrice}
+                            onChange={(e) => setNewProdPrice(e.target.value)}
+                            className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs"
+                          />
+                        </div>
+                        <div>
+                          <label className="block text-xs font-bold text-slate-600 mb-1">표기 월 구독료</label>
+                          <input
+                            type="text"
+                            value={newProdMonthly}
+                            onChange={(e) => setNewProdMonthly(e.target.value)}
+                            className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs"
+                          />
+                        </div>
+                      </div>
+                      <div>
+                        <label className="block text-xs font-bold text-slate-600 mb-1">핵심 한줄 소개</label>
+                        <input
+                          type="text"
+                          value={newProdTagline}
+                          onChange={(e) => setNewProdTagline(e.target.value)}
+                          placeholder="초기 자본 0원, 100% 법인 손비처리"
+                          className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs"
+                        />
+                      </div>
+                      <button
+                        type="submit"
+                        className="w-full py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-black"
+                      >
+                        Monthly SHOP에 상품 등록하기
+                      </button>
+                    </form>
+
+                    <div className="lg:col-span-7 bg-white rounded-3xl p-6 border border-slate-200 shadow-sm space-y-3">
+                      <h3 className="text-base font-black text-slate-900">등록된 상품 목록 ({shopProducts.length}개)</h3>
+                      {shopProducts.map((p) => (
+                        <div
+                          key={p.id}
+                          className="flex items-center justify-between gap-3 p-3 rounded-2xl border border-slate-100 bg-slate-50"
+                        >
+                          <div className="flex items-center gap-3 min-w-0">
+                            <img src={p.thumbnail} alt="" className="w-12 h-12 rounded-xl object-cover shrink-0" />
+                            <div className="min-w-0">
+                              <span className="text-[10px] font-black text-indigo-600">{p.category}</span>
+                              <p className="text-xs font-black text-slate-900 truncate">{p.name}</p>
+                              <p className="text-[11px] text-slate-500">{p.monthlyEst}</p>
+                            </div>
+                          </div>
+                          <button
+                            onClick={() => setShopProducts((prev) => prev.filter((item) => item.id !== p.id))}
+                            className="px-3 py-1.5 rounded-lg bg-rose-50 text-rose-600 text-xs font-bold hover:bg-rose-100 shrink-0"
+                          >
+                            삭제
+                          </button>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                {/* 4. 랜딩페이지 제작/관리 */}
+                {adminTab === 'landings' && (
+                  <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                    <form
+                      onSubmit={handleAddLanding}
+                      className="lg:col-span-5 bg-white rounded-3xl p-6 border border-slate-200 shadow-sm space-y-4"
+                    >
+                      <h3 className="text-base font-black text-slate-900">신규 업종별 컨셉 랜딩페이지 생성</h3>
+                      <div className="grid grid-cols-2 gap-3">
+                        <div>
+                          <label className="block text-xs font-bold text-slate-600 mb-1">업종명 *</label>
+                          <input
+                            type="text"
+                            value={newLandIndustry}
+                            onChange={(e) => setNewLandIndustry(e.target.value)}
+                            placeholder="예: 골프/피트니스"
+                            className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs"
+                          />
+                        </div>
+                        <div>
+                          <label className="block text-xs font-bold text-slate-600 mb-1">영문 URL 슬러그 *</label>
+                          <input
+                            type="text"
+                            value={newLandSlug}
+                            onChange={(e) => setNewLandSlug(e.target.value)}
+                            placeholder="예: fitness"
+                            className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs"
+                          />
+                        </div>
+                      </div>
+                      <div>
+                        <label className="block text-xs font-bold text-slate-600 mb-1">랜딩페이지 타이틀 *</label>
+                        <input
+                          type="text"
+                          value={newLandTitle}
+                          onChange={(e) => setNewLandTitle(e.target.value)}
+                          placeholder="예: 스크린골프·피트니스 센터 창업 설비 렌탈"
+                          className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-xs font-bold text-slate-600 mb-1">히어로 메인 카피</label>
+                        <input
+                          type="text"
+                          value={newLandHeroTitle}
+                          onChange={(e) => setNewLandHeroTitle(e.target.value)}
+                          placeholder="초기 자본 0원, 타석 시뮬레이터·운동기구 일괄 구축"
+                          className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-xs font-bold text-slate-600 mb-1">서브 안내 문구</label>
+                        <input
+                          type="text"
+                          value={newLandHeroSub}
+                          onChange={(e) => setNewLandHeroSub(e.target.value)}
+                          placeholder="카드매출연계 및 법인 100% 비용처리 지원"
+                          className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs"
+                        />
+                      </div>
+                      <button
+                        type="submit"
+                        className="w-full py-3 rounded-xl bg-[#E25555] hover:bg-rose-600 text-white text-xs font-black"
+                      >
+                        업종별 랜딩페이지 생성하기
+                      </button>
+                    </form>
+
+                    <div className="lg:col-span-7 bg-white rounded-3xl p-6 border border-slate-200 shadow-sm space-y-3">
+                      <h3 className="text-base font-black text-slate-900">
+                        생성된 랜딩페이지 목록 (노출 제어 및 브랜드렌탈 대표 지정)
+                      </h3>
+                      {landings.map((l) => (
+                        <div
+                          key={l.id}
+                          className="p-4 rounded-2xl border border-slate-200 bg-slate-50 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+                        >
+                          <div>
+                            <div className="flex items-center gap-2">
+                              <span className="text-sm font-black text-slate-900">{l.industry}</span>
+                              <span className="text-[11px] font-bold text-indigo-600">/l/{l.slug}</span>
+                              {l.isMainPromo && (
+                                <span className="px-2 py-0.5 rounded bg-[#E25555] text-white text-[10px] font-black">
+                                  대표 홍보
+                                </span>
+                              )}
+                            </div>
+                            <p className="text-xs text-slate-600 mt-0.5">{l.title}</p>
+                          </div>
+
+                          <div className="flex flex-wrap items-center gap-1.5">
+                            <button
+                              onClick={() =>
+                                setLandings((prev) =>
+                                  prev.map((item) => (item.id === l.id ? { ...item, isVisible: !item.isVisible } : item))
+                                )
+                              }
+                              className={`px-2.5 py-1 rounded-lg text-[11px] font-black ${
+                                l.isVisible ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-200 text-slate-600'
+                              }`}
+                            >
+                              {l.isVisible ? '노출 ON' : '비노출'}
+                            </button>
+
+                            <button
+                              onClick={() =>
+                                setLandings((prev) =>
+                                  prev.map((item) => ({ ...item, isMainPromo: item.id === l.id }))
+                                )
+                              }
+                              className="px-2.5 py-1 rounded-lg bg-amber-100 text-amber-800 text-[11px] font-black"
+                            >
+                              대표지정
+                            </button>
+
+                            <button
+                              onClick={() => openLandingBySlug(l.slug)}
+                              className="px-2.5 py-1 rounded-lg bg-slate-900 text-white text-[11px] font-black"
+                            >
+                              미리보기
+                            </button>
+
+                            <button
+                              onClick={() => setLandings((prev) => prev.filter((item) => item.id !== l.id))}
+                              className="px-2.5 py-1 rounded-lg bg-rose-100 text-rose-700 text-[11px] font-black"
+                            >
+                              삭제
+                            </button>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                {/* 5. 히어로 영상/배너 및 카카오채널 설정 */}
+                {adminTab === 'hero' && (
+                  <div className="space-y-6">
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+                      {heroSlides.map((s) => (
+                        <div key={s.id} className="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm space-y-3">
+                          <div className="flex items-center justify-between">
+                            <span className="text-xs font-black text-[#E25555]">SLOT 0{s.slotNumber}</span>
+                            <span className="px-2.5 py-0.5 rounded-full bg-slate-100 text-[11px] font-bold">
+                              {s.slotNumber === 1 ? '영상 전용 (종료 시 02 전환)' : `${s.mediaType.toUpperCase()} (5초 전환)`}
+                            </span>
+                          </div>
+                          <p className="text-xs font-bold text-slate-800 line-clamp-1">{s.badge}</p>
+                          <label className="block w-full py-2.5 px-4 rounded-xl bg-slate-900 text-white text-center text-xs font-black cursor-pointer hover:bg-slate-800">
+                            {s.slotNumber === 1 ? '홍보 영상 파일 업로드 (MP4)' : '이미지 또는 동영상 업로드'}
+                            <input
+                              type="file"
+                              accept={s.slotNumber === 1 ? 'video/*' : 'image/*,video/*'}
+                              onChange={(e) => handleHeroFileUpload(s.slotNumber, e.target.files?.[0])}
+                              className="hidden"
+                            />
+                          </label>
+                        </div>
+                      ))}
+                    </div>
+
+                    <div className="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4">
+                      <div>
+                        <h4 className="text-sm font-black text-slate-900">플로팅 카카오채널 상담 URL 설정</h4>
+                        <p className="text-xs text-slate-500">우측 하단 카카오채널 버튼 클릭 시 이동할 주소입니다.</p>
+                      </div>
+                      <div className="flex gap-2">
+                        <input
+                          type="text"
+                          value={kakaoChannelUrl}
+                          onChange={(e) => setKakaoChannelUrl(e.target.value)}
+                          className="px-4 py-2.5 rounded-xl border border-slate-200 text-xs w-64"
+                        />
+                        <button
+                          onClick={() => showToast('카카오채널 URL이 저장되었습니다.')}
+                          className="px-4 py-2.5 rounded-xl bg-slate-900 text-white text-xs font-black"
+                        >
+                          저장
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                )}
+              </div>
+            </main>
+          )}
+
+          {/* ================================================================= */}
+          {/* 최하단 상시 고정 상담 바 (2행 구성: 좌측 빠른상담/닫기 버튼 + 문구, 2행 20% 축소 입력창 + 신청하기) */}
+          {/* ================================================================= */}
+          <div className="fixed bottom-0 inset-x-0 w-full z-50 sticky-consult-glass border-t border-slate-800 text-white shadow-2xl">
+            {/* 1행: 좌측 버튼('빠른상담' <-> '닫기' 동일 규격·위치) + '모든 상담을 빠르게 받을 수 있습니다.' */}
+            <div className="w-full px-4 sm:px-8 py-3.5 flex items-center justify-start gap-4">
+              <button
+                type="button"
+                onClick={() => setMobileQuickOpen(!mobileQuickOpen)}
+                className="coral-glow-btn w-28 sm:w-32 py-2.5 rounded-xl text-white text-xs sm:text-sm font-black shrink-0 flex items-center justify-center gap-1.5"
+              >
+                <span>{mobileQuickOpen ? '닫기' : '빠른상담'}</span>
+                <i data-lucide={mobileQuickOpen ? 'chevron-down' : 'chevron-up'} className="w-4 h-4"></i>
+              </button>
+
+              <p className="text-xs sm:text-sm font-extrabold text-white truncate">
+                모든 상담을 빠르게 받을 수 있습니다.
+              </p>
+            </div>
+
+            {/* 2행: 펼침 입력 폼 (입력창 20% 축소, '신청하기' 버튼) */}
+            {mobileQuickOpen && (
+              <form
+                onSubmit={handleQuickSubmit}
+                className="w-full px-4 sm:px-8 py-3.5 border-t border-white/10 bg-[#080A0E] flex flex-col sm:flex-row items-stretch sm:items-center justify-start gap-3 animate-fade-in"
+              >
+                <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
+                  <input
+                    id="quick-name-input"
+                    type="text"
+                    placeholder="이름 (담당자명)"
+                    value={quickName}
+                    onChange={(e) => setQuickName(e.target.value)}
+                    className="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2.5 text-xs text-white placeholder-slate-400 focus:outline-none focus:border-[#E25555] sm:w-32"
+                  />
+                  <input
+                    type="tel"
+                    placeholder="010-0000-0000"
+                    value={quickPhone}
+                    onChange={(e) => setQuickPhone(formatPhone(e.target.value))}
+                    className="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2.5 text-xs text-white placeholder-slate-400 focus:outline-none focus:border-[#E25555] sm:w-36"
+                  />
+
+                  <label className="inline-flex items-center gap-1.5 text-[11px] text-slate-300 cursor-pointer shrink-0 px-1">
+                    <input
+                      type="checkbox"
+                      checked={quickAgree}
+                      onChange={(e) => setQuickAgree(e.target.checked)}
+                      className="w-3.5 h-3.5 accent-[#E25555]"
+                    />
+                    <span>개인정보 수집·이용 동의</span>
+                    <button
+                      type="button"
+                      onClick={() => setPrivacyModalOpen(true)}
+                      className="underline text-slate-200 hover:text-white font-bold"
+                    >
+                      [내용확인]
+                    </button>
+                  </label>
+
+                  <button
+                    type="submit"
+                    className="px-6 py-2.5 rounded-xl bg-[#E25555] hover:bg-rose-600 text-white text-xs font-black shadow-lg shadow-rose-600/30 transition shrink-0"
+                  >
+                    신청하기
+                  </button>
+                </div>
+              </form>
+            )}
+          </div>
+
+          {/* ================================================================= */}
+          {/* 공통 푸터 */}
+          {/* ================================================================= */}
+          <footer className="bg-[#07090C] border-t border-white/10 text-slate-400 py-12 px-4 sm:px-6">
+            <div className="max-w-7xl mx-auto flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+              <div>
+                <MonthlyLogo className="h-7 mb-3" dark={true} />
+                <p className="text-xs leading-relaxed">
+                  (주)렌드마켓 | 대표이사: 박기영 | 주소: 경기도 김포시 김포한강9로75번길 190, 7층
+                  <br />
+                  대표문의: 010-4904-4533 | 이메일: lendmarketkor@gmail.com | www.lendmarket.co.kr
+                </p>
+              </div>
+              <div className="text-xs text-slate-500">
+                © {new Date().getFullYear()} LEND MARKET Co., Ltd. All rights reserved.
+              </div>
+            </div>
+          </footer>
+
+          {/* ================================================================= */}
+          {/* 우측 하단 상시 플로팅 퀵 메뉴 ('카카오채널', '상담신청', '위로') */}
+          {/* ================================================================= */}
+          <div className="fixed right-4 bottom-24 sm:bottom-24 z-40 flex flex-col gap-2">
+            <a
+              href={kakaoChannelUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-[#FEE500] text-slate-950 shadow-lg hover:scale-105 transition flex flex-col items-center justify-center border border-amber-300"
+              title="카카오채널 상담"
+            >
+              <i data-lucide="message-circle" className="w-5 h-5 fill-slate-950"></i>
+              <span className="text-[9px] font-black mt-0.5 leading-none">카카오채널</span>
+            </a>
+
+            <button
+              onClick={scrollToMainConsult}
+              className="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-[#E25555] text-white shadow-lg hover:bg-rose-600 hover:scale-105 transition flex flex-col items-center justify-center border border-rose-400/40"
+              title="메인 상담신청 섹션으로 이동"
+            >
+              <i data-lucide="headphones" className="w-5 h-5"></i>
+              <span className="text-[9px] font-black mt-0.5 leading-none">상담신청</span>
+            </button>
+
+            <button
+              onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+              className="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-slate-900 text-white shadow-lg hover:bg-slate-800 hover:scale-105 transition flex flex-col items-center justify-center border border-slate-700"
+              title="맨 위로 이동"
+            >
+              <i data-lucide="arrow-up" className="w-5 h-5"></i>
+              <span className="text-[9px] font-black mt-0.5 leading-none">위로</span>
+            </button>
+          </div>
+
+          {/* ================================================================= */}
+          {/* 개인정보 수집·이용 동의 전문 모달 */}
+          {/* ================================================================= */}
+          {privacyModalOpen && (
+            <div className="fixed inset-0 z-50 bg-black/65 backdrop-blur-sm flex items-center justify-center p-4">
+              <div className="bg-white rounded-3xl max-w-md w-full p-6 sm:p-7 shadow-2xl animate-fade-in">
+                <div className="flex items-center justify-between pb-3 mb-4 border-b border-slate-100">
+                  <h3 className="text-base font-black text-slate-900">개인정보 수집 및 이용 동의 안내</h3>
+                  <button onClick={() => setPrivacyModalOpen(false)} className="text-slate-400 hover:text-slate-800">
+                    <i data-lucide="x" className="w-5 h-5"></i>
+                  </button>
+                </div>
+                <div className="text-xs text-slate-600 space-y-2.5 leading-relaxed bg-slate-50 p-4 rounded-2xl border border-slate-200/80">
+                  <p>
+                    <strong>1. 수집 및 이용 목적:</strong> 기업렌탈서비스, 카드매출렌탈, PG/VAN, 제품 렌탈화 및 Monthly SHOP 상품 도입 상담·견적 안내
+                  </p>
+                  <p>
+                    <strong>2. 수집 항목:</strong> 성함(담당자명), 연락처, 업체명(선택 입력 시), 유입 서비스/상품 정보
+                  </p>
+                  <p>
+                    <strong>3. 보유 및 이용 기간:</strong> 상담 신청일로부터 1년간 보관 후 지체 없이 파기 (고객 요청 시 즉시 삭제)
+                  </p>
+                </div>
+                <button
+                  onClick={() => setPrivacyModalOpen(false)}
+                  className="mt-5 w-full py-3 rounded-xl bg-slate-900 text-white text-xs font-black"
+                >
+                  확인했습니다
+                </button>
+              </div>
+            </div>
+          )}
+
+          {/* 토스트 알림 메시지 */}
+          {toastMsg && (
+            <div className="fixed top-24 left-1/2 -translate-x-1/2 z-50 bg-slate-950 text-white border border-slate-700 px-5 py-3 rounded-2xl shadow-2xl text-xs sm:text-sm font-bold flex items-center gap-2.5 animate-fade-in">
+              <span className="w-2 h-2 rounded-full bg-[#E25555]"></span>
+              <span>{toastMsg}</span>
+            </div>
+          )}
+        </div>
+      );
+    }
+
+    const root = ReactDOM.createRoot(document.getElementById('root'));
+    root.render(<App />);
+  </script>
+</body>
+</html>
