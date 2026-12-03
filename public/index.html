@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>monthly. — 비즈니스 렌탈 · 카드매출렌탈 · PG/VAN · Monthly SHOP 통합 플랫폼</title>
+  <title>monthly. 먼슬리 — 비즈니스 렌탈 · 카드매출렌탈 · PG/VAN · Monthly SHOP 통합 플랫폼</title>
   <!-- Tailwind CSS, Lucide Icons, React 18 & Babel -->
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://unpkg.com/lucide@latest"></script>
@@ -122,14 +122,15 @@
         id: 'hero-1',
         slotNumber: 1,
         mediaType: 'video', // 1번은 항상 영상 고정 (종료 시 자동으로 02번 전환)
-        mediaUrl: 'https://assets.mixkit.co/videos/preview/mixkit-hands-of-a-man-working-on-a-laptop-4788-large.mp4',
+        mediaUrl: '/monthly-brand-film.mp4',
+        fallbackVideoUrl: 'https://assets.mixkit.co/videos/preview/mixkit-hands-of-a-man-working-on-a-laptop-4788-large.mp4',
         posterUrl: 'https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=1600&q=80',
         badge: 'NEW · MONTHLY B2B INFRASTRUCTURE 2.0',
         titlePrefix: 'Business that ',
         titleItalic: 'grows',
         titleSuffix: '\nwith smart subscription.',
         subtitle: '기업렌탈 · 카드매출렌탈 · PG/VAN · 제품 렌탈화까지 초기 자본 부담 없이 비즈니스의 현금 흐름과 성장을 설계합니다.',
-        ctaText: '브랜드렌탈(홍보) 캠페인 보기'
+        ctaText: '렌탈기획전 캠페인 보기'
       },
       {
         id: 'hero-2',
@@ -572,12 +573,13 @@
       const [currentHeroIdx, setCurrentHeroIdx] = useState(0);
       const [isHeroPaused, setIsHeroPaused] = useState(false);
       const [heroProgress, setHeroProgress] = useState(0);
+      const [videoSrcFallback, setVideoSrcFallback] = useState(false);
       const heroVideoRef = useRef(null);
 
       // 롤링 배너 상태 (Monthly SHOP 카드 내부 하단 통합)
       const [rollingIdx, setRollingIdx] = useState(0);
 
-      // 브랜드렌탈(홍보) 클릭 시 상단 하단부에 업종별 컨셉 랜딩페이지 바 노출 상태
+      // 렌탈기획전 클릭 시 상단 하단부에 업종별 컨셉 랜딩페이지 바 노출 상태
       const [promoLandingBarOpen, setPromoLandingBarOpen] = useState(false);
 
       // 서비스별 상담신청 섹션 상태
@@ -609,7 +611,7 @@
       const [adminPasswordInput, setAdminPasswordInput] = useState('');
       const [adminAuthError, setAdminAuthError] = useState('');
       const [adminTab, setAdminTab] = useState('stats'); // 'stats' | 'leads' | 'products' | 'landings' | 'hero'
-      const [kakaoChannelUrl, setKakaoChannelUrl] = useState('http://pf.kakao.com/_ZutxeX/chat');
+      const [kakaoChannelUrl, setKakaoChannelUrl] = useState('https://pf.kakao.com/_ZutxeX/chat');
       const [leads, setLeads] = useState([
         {
           id: 'lead-101',
@@ -785,6 +787,7 @@
         if (!file) return;
         const objectUrl = URL.createObjectURL(file);
         const isVideo = file.type.startsWith('video/');
+        setVideoSrcFallback(false);
         setHeroSlides((prev) =>
           prev.map((s) =>
             s.slotNumber === slotNumber
@@ -982,24 +985,32 @@
       const totalLandingViews = landings.reduce((acc, l) => acc + (l.views || 0), 0);
       const totalLandingLeads = landings.reduce((acc, l) => acc + (l.leads || 0), 0);
 
+      const resolvedHeroVideoUrl =
+        activeHeroSlide.slotNumber === 1 && videoSrcFallback && activeHeroSlide.fallbackVideoUrl
+          ? activeHeroSlide.fallbackVideoUrl
+          : activeHeroSlide.mediaUrl;
+
       return (
         <div className="min-h-screen flex flex-col">
           {/* ================================================================= */}
-          {/* 상단 플로팅 캡슐 내비게이션 (관리자 버튼 제거, 우측 브랜드렌탈(홍보) 클릭 시 업종별 랜딩 바 노출) */}
+          {/* 상단 플로팅 캡슐 내비게이션 (상단 로고 20% 확대 + 우측 흐린 '먼슬리' 60% 표기 + '렌탈기획전') */}
           {/* ================================================================= */}
           <header className="fixed top-4 inset-x-0 z-40 px-4 sm:px-6 pointer-events-none">
             <div className="max-w-7xl mx-auto pointer-events-auto">
               <div className="rounded-full bg-[#0F1218]/85 backdrop-blur-2xl border border-white/10 shadow-[0_20px_50px_rgba(0,0,0,0.65)] px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
-                {/* 좌측 공식 로고 */}
+                {/* 좌측 공식 로고 (20% 확대 + 우측 흐린 한글 '먼슬리' 60% 비율) */}
                 <button
                   onClick={() => {
                     setActivePage('home');
                     setPromoLandingBarOpen(false);
                     window.scrollTo({ top: 0, behavior: 'smooth' });
                   }}
-                  className="flex items-center shrink-0 focus:outline-none"
+                  className="flex items-center gap-1.5 shrink-0 focus:outline-none group"
                 >
-                  <MonthlyLogo className="h-7 sm:h-8" dark={true} />
+                  <MonthlyLogo className="h-[34px] sm:h-[38px]" dark={true} />
+                  <span className="text-[12px] sm:text-[14px] font-bold text-white/40 group-hover:text-white/60 transition tracking-tight leading-none mt-1">
+                    먼슬리
+                  </span>
                 </button>
 
                 {/* 중앙 5대 서비스 메뉴 */}
@@ -1036,19 +1047,19 @@
                   </button>
                 </nav>
 
-                {/* 우측 CTA: 브랜드렌탈(홍보) 버튼 */}
+                {/* 우측 CTA: 렌탈기획전 버튼 */}
                 <div className="flex items-center gap-2">
                   <button
                     onClick={openBrandPromoLanding}
                     className="coral-glow-btn px-4 sm:px-5 py-2.5 rounded-full text-white text-xs font-black flex items-center gap-1.5"
                   >
-                    <span>브랜드렌탈(홍보)</span>
+                    <span>렌탈기획전</span>
                     <i data-lucide={promoLandingBarOpen ? 'chevron-up' : 'arrow-right'} className="w-3.5 h-3.5"></i>
                   </button>
                 </div>
               </div>
 
-              {/* 브랜드렌탈(홍보) 클릭 시 바로 하단에 펼쳐지는 업종별 컨셉 랜딩페이지 바 */}
+              {/* 렌탈기획전 클릭 시 바로 하단에 펼쳐지는 업종별 컨셉 랜딩페이지 바 */}
               {promoLandingBarOpen && (
                 <div className="mt-2.5 rounded-3xl bg-[#0F131A]/95 backdrop-blur-2xl border border-rose-400/25 p-5 shadow-2xl animate-fade-in">
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
@@ -1099,13 +1110,18 @@
                 <div className="absolute inset-0 z-0">
                   {activeHeroSlide.mediaType === 'video' ? (
                     <video
-                      key={activeHeroSlide.mediaUrl}
+                      key={resolvedHeroVideoUrl}
                       ref={heroVideoRef}
-                      src={activeHeroSlide.mediaUrl}
+                      src={resolvedHeroVideoUrl}
                       poster={activeHeroSlide.posterUrl}
                       autoPlay
                       muted
                       playsInline
+                      onError={() => {
+                        if (!videoSrcFallback && activeHeroSlide.fallbackVideoUrl) {
+                          setVideoSrcFallback(true);
+                        }
+                      }}
                       onTimeUpdate={(e) => {
                         const v = e.currentTarget;
                         if (v.duration > 0) {
@@ -1116,7 +1132,7 @@
                         setCurrentHeroIdx((prev) => (prev + 1) % heroSlides.length);
                         setHeroProgress(0);
                       }}
-                      className="w-full h-full object-cover opacity-40"
+                      className="w-full h-full object-cover opacity-50"
                     />
                   ) : (
                     <img
@@ -1126,7 +1142,7 @@
                       className="w-full h-full object-cover opacity-40 transition-all duration-700"
                     />
                   )}
-                  <div className="absolute inset-0 bg-gradient-to-b from-[#090B0E]/85 via-[#090B0E]/60 to-[#090B0E]"></div>
+                  <div className="absolute inset-0 bg-gradient-to-b from-[#090B0E]/80 via-[#090B0E]/55 to-[#090B0E]"></div>
                   <div className="absolute top-1/4 left-1/2 -translate-x-1/2 w-[560px] h-[340px] bg-rose-500/15 blur-[130px] rounded-full pointer-events-none"></div>
                 </div>
 
@@ -2374,7 +2390,7 @@
 
                     <div className="lg:col-span-7 bg-white rounded-3xl p-6 border border-slate-200 shadow-sm space-y-3">
                       <h3 className="text-base font-black text-slate-900">
-                        생성된 랜딩페이지 목록 (노출 제어 및 브랜드렌탈 대표 지정)
+                        생성된 랜딩페이지 목록 (노출 제어 및 렌탈기획전 대표 지정)
                       </h3>
                       {landings.map((l) => (
                         <div
@@ -2563,20 +2579,89 @@
           </div>
 
           {/* ================================================================= */}
-          {/* 공통 푸터 */}
+          {/* 공통 푸터 (하단 로고 50% 확대 + 우측 흐린 '먼슬리' 60% 표기 + CONTACT E/C/A/K) */}
           {/* ================================================================= */}
-          <footer className="bg-[#07090C] border-t border-white/10 text-slate-400 py-12 px-4 sm:px-6">
-            <div className="max-w-7xl mx-auto flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
-              <div>
-                <MonthlyLogo className="h-7 mb-3" dark={true} />
-                <p className="text-xs leading-relaxed">
-                  (주)렌드마켓 | 대표이사: 박기영 | 주소: 경기도 김포시 김포한강9로75번길 190, 7층
-                  <br />
-                  대표문의: 010-4904-4533 | 이메일: lendmarketkor@gmail.com | www.lendmarket.co.kr
-                </p>
+          <footer className="bg-[#07090C] border-t border-white/10 text-slate-400 py-14 px-4 sm:px-6">
+            <div className="max-w-7xl mx-auto">
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 pb-10 border-b border-white/10">
+                {/* 좌측 브랜드 로고(50% 확대 + 우측 흐린 한글 '먼슬리' 60% 비율) 및 상담시간 안내 */}
+                <div className="lg:col-span-5 space-y-4">
+                  <div className="flex items-center gap-2">
+                    <MonthlyLogo className="h-[42px] sm:h-[44px]" dark={true} />
+                    <span className="text-[15px] sm:text-[16px] font-bold text-white/35 tracking-tight leading-none mt-1.5">
+                      먼슬리
+                    </span>
+                  </div>
+                  <p className="text-xs sm:text-sm text-slate-300 font-semibold leading-relaxed">
+                    상담시간 : 평일 오전 10시 ~ 오후 5시
+                    <br />
+                    <span className="text-slate-400 font-normal">
+                      (문의 주시면 24시간 이내 순차적으로 연락드립니다.)
+                    </span>
+                  </p>
+                </div>
+
+                {/* 우측 CONTACT 정보 (E / C / A / K) */}
+                <div className="lg:col-span-7">
+                  <h4 className="text-xs font-black tracking-widest text-[#FF8A80] uppercase mb-4">
+                    CONTACT
+                  </h4>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 text-xs sm:text-sm">
+                    <div className="flex items-center gap-3">
+                      <span className="w-6 h-6 rounded-md bg-white/10 text-[#FF8A80] font-black text-xs flex items-center justify-center shrink-0">
+                        E
+                      </span>
+                      <a
+                        href="mailto:lendmarketkor@gmail.com"
+                        className="text-slate-200 hover:text-white transition"
+                      >
+                        lendmarketkor@gmail.com
+                      </a>
+                    </div>
+
+                    <div className="flex items-center gap-3">
+                      <span className="w-6 h-6 rounded-md bg-white/10 text-[#FF8A80] font-black text-xs flex items-center justify-center shrink-0">
+                        C
+                      </span>
+                      <a
+                        href="tel:070-8080-0316"
+                        className="text-slate-200 hover:text-white font-bold transition"
+                      >
+                        070-8080-0316
+                      </a>
+                    </div>
+
+                    <div className="flex items-center gap-3">
+                      <span className="w-6 h-6 rounded-md bg-white/10 text-[#FF8A80] font-black text-xs flex items-center justify-center shrink-0">
+                        A
+                      </span>
+                      <span className="text-slate-200">
+                        경기도 김포시 김포한강9로75번길 190, 7층
+                      </span>
+                    </div>
+
+                    <div className="flex items-center gap-3">
+                      <span className="w-6 h-6 rounded-md bg-[#FEE500] text-slate-950 font-black text-xs flex items-center justify-center shrink-0">
+                        K
+                      </span>
+                      <a
+                        href="https://pf.kakao.com/_ZutxeX/chat"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="text-[#FEE500] hover:underline font-extrabold inline-flex items-center gap-1.5"
+                      >
+                        <span>먼슬리 카카오채널</span>
+                        <i data-lucide="external-link" className="w-3.5 h-3.5"></i>
+                      </a>
+                    </div>
+                  </div>
+                </div>
               </div>
-              <div className="text-xs text-slate-500">
-                © {new Date().getFullYear()} LEND MARKET Co., Ltd. All rights reserved.
+
+              {/* 하단 저작권 문구 */}
+              <div className="pt-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs text-slate-500">
+                <p>© 2026 MONTHLY by LEND MARKET Co., Ltd. All rights reserved.</p>
+                <p className="text-slate-500">(주)렌드마켓 | 대표이사: 박기영</p>
               </div>
             </div>
           </footer>

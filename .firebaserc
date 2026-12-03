@@ -1,5 +1,7 @@
-﻿{
+{
   "projects": {
-    "default": "monthly"
-  }
+    "default": "monthly-6fd53"
+  },
+  "targets": {},
+  "etags": {}
 }
