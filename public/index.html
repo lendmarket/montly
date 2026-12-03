@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>monthly. 먼슬리 — 비즈니스 렌탈 · 카드매출렌탈 · PG/VAN · Monthly SHOP 통합 플랫폼</title>
+  <title>monthly. — 비즈니스 렌탈 · 카드매출렌탈 · PG/VAN · Monthly SHOP 통합 플랫폼</title>
   <!-- Tailwind CSS, Lucide Icons, React 18 & Babel -->
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://unpkg.com/lucide@latest"></script>
@@ -22,7 +22,6 @@
     .font-editorial {
       font-family: 'Instrument Serif', Georgia, serif;
     }
-    /* Stodio & Verdant 스타일 다크 앰비언트 글래스 카드 */
     .dark-glass-card {
       background: linear-gradient(180deg, rgba(24, 28, 36, 0.78) 0%, rgba(12, 15, 20, 0.92) 100%);
       backdrop-filter: blur(20px);
@@ -87,7 +86,6 @@
               <stop offset="100%" stopColor="#DC473F" />
             </linearGradient>
           </defs>
-          {/* 20% 축소 비율이 반영된 2.5D 곡선 리본 'M' 심볼 */}
           <g transform="translate(24, 58) scale(0.92)">
             <path d="M 62 24 C 62 8, 96 8, 96 34 L 96 96 C 96 114, 62 114, 62 96 Z" fill="url(#ribbonFold)" />
             <path d="M 142 24 C 142 8, 176 8, 176 34 L 176 96 C 176 114, 142 114, 142 96 Z" fill="url(#ribbonFold)" />
@@ -95,7 +93,6 @@
             <path d="M 0 68 L 58 20 C 74 7, 96 14, 96 32 L 96 42 L 0 114 Z" fill="url(#ribbonFront)" />
             <path d="M 80 68 L 138 20 C 154 7, 176 14, 176 32 L 176 42 L 80 114 Z" fill="url(#ribbonFront)" />
           </g>
-          {/* 영문 로고타입 'monthly' */}
           <g fill={dark ? "#FFFFFF" : "#000000"} transform="translate(216, 158)">
             <text
               x="0"
@@ -108,7 +105,6 @@
               monthly
             </text>
           </g>
-          {/* 코랄 레드 마침표 '.' */}
           <circle cx="706" cy="144" r="14.5" fill="#E25555" />
         </svg>
       );
@@ -121,11 +117,11 @@
       {
         id: 'hero-1',
         slotNumber: 1,
-        mediaType: 'video', // 1번은 항상 영상 고정 (종료 시 자동으로 02번 전환)
-        mediaUrl: '/monthly-brand-film.mp4',
-        fallbackVideoUrl: 'https://assets.mixkit.co/videos/preview/mixkit-hands-of-a-man-working-on-a-laptop-4788-large.mp4',
+        isSelected: true,
+        mediaType: 'video', // 1번은 항상 브랜드 홍보영상 고정 (종료 시 자동으로 02번 전환)
+        mediaUrl: './monthly-brand-film.mp4',
         posterUrl: 'https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=1600&q=80',
-        badge: 'NEW · MONTHLY B2B INFRASTRUCTURE 2.0',
+        badge: 'BRAND FILM · monthly. 비즈니스의 시작은 가볍게',
         titlePrefix: 'Business that ',
         titleItalic: 'grows',
         titleSuffix: '\nwith smart subscription.',
@@ -135,6 +131,7 @@
       {
         id: 'hero-2',
         slotNumber: 2,
+        isSelected: true,
         mediaType: 'image',
         mediaUrl: 'https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?auto=format&fit=crop&w=1600&q=80',
         badge: 'CARD SALES RENTAL · 초기 자본 0원 솔루션',
@@ -147,6 +144,7 @@
       {
         id: 'hero-3',
         slotNumber: 3,
+        isSelected: true,
         mediaType: 'image',
         mediaUrl: 'https://images.unsplash.com/photo-1485827404703-89b55fcc595e?auto=format&fit=crop&w=1600&q=80',
         badge: 'MONTHLY SHOP · CURATED B2B STORE',
@@ -564,17 +562,17 @@
     // 3. 메인 애플리케이션 컴포넌트
     // =========================================================================
     function App() {
-      const [activePage, setActivePage] = useState('home'); // 'home' | 'service' | 'shop' | 'landing' | 'admin'
+      const [activePage, setActivePage] = useState('home');
       const [activeServiceKey, setActiveServiceKey] = useState('corporate');
       const [activeLandingId, setActiveLandingId] = useState('land-moto');
 
-      // 히어로 배너 상태 (1번은 항상 영상, 2~3번은 이미지/동영상 5초 프로그레스 전환)
+      // 히어로 배너 상태 (1번은 항상 영상, 최대 10개 등록 및 선택 노출 지원)
       const [heroSlides, setHeroSlides] = useState(INITIAL_HERO_SLIDES);
       const [currentHeroIdx, setCurrentHeroIdx] = useState(0);
       const [isHeroPaused, setIsHeroPaused] = useState(false);
       const [heroProgress, setHeroProgress] = useState(0);
-      const [videoSrcFallback, setVideoSrcFallback] = useState(false);
       const heroVideoRef = useRef(null);
+      const swipeStartXRef = useRef(null);
 
       // 롤링 배너 상태 (Monthly SHOP 카드 내부 하단 통합)
       const [rollingIdx, setRollingIdx] = useState(0);
@@ -605,13 +603,13 @@
       // 업종별 컨셉 랜딩페이지 상태
       const [landings, setLandings] = useState(INITIAL_LANDINGS);
 
-      // 관리자 인증 및 백오피스 상태 (/admin 경로 + lendmarketkor@gmail.com 인증)
+      // 관리자 인증 및 백오피스 상태
       const [isAdminAuthenticated, setIsAdminAuthenticated] = useState(false);
       const [adminEmailInput, setAdminEmailInput] = useState('');
       const [adminPasswordInput, setAdminPasswordInput] = useState('');
       const [adminAuthError, setAdminAuthError] = useState('');
-      const [adminTab, setAdminTab] = useState('stats'); // 'stats' | 'leads' | 'products' | 'landings' | 'hero'
-      const [kakaoChannelUrl, setKakaoChannelUrl] = useState('https://pf.kakao.com/_ZutxeX/chat');
+      const [adminTab, setAdminTab] = useState('stats');
+      const [kakaoChannelUrl, setKakaoChannelUrl] = useState('http://pf.kakao.com/_ZutxeX/chat');
       const [leads, setLeads] = useState([
         {
           id: 'lead-101',
@@ -645,7 +643,7 @@
       const [newProdPrice, setNewProdPrice] = useState('12000000');
       const [newProdMonthly, setNewProdMonthly] = useState('월 275,000원~');
       const [newProdTagline, setNewProdTagline] = useState('');
-      const [newProdThumb, setNewProdThumb] = useState(
+      const [newProdThumb] = useState(
         'https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=800&q=80'
       );
 
@@ -667,17 +665,18 @@
 
       const showToast = (msg) => {
         setToastMsg(msg);
-        setTimeout(() => setToastMsg(''), 3200);
+        setTimeout(() => setToastMsg(''), 3400);
       };
 
-      // Lucide 아이콘 렌더링 동기화
+      // 노출 선택된 히어로 슬라이드 (1번 영상은 항상 포함, 2~10번은 isSelected가 true인 항목만)
+      const visibleHeroSlides = heroSlides.filter((s, idx) => idx === 0 || s.isSelected);
+
       useEffect(() => {
         if (window.lucide) {
           window.lucide.createIcons();
         }
       });
 
-      // URL 끝 경로가 /admin 또는 #/admin 인 경우 관리자 모드 진입 감지
       useEffect(() => {
         const checkAdminRoute = () => {
           const path = window.location.pathname.toLowerCase();
@@ -695,10 +694,17 @@
         };
       }, []);
 
+      useEffect(() => {
+        if (currentHeroIdx >= visibleHeroSlides.length) {
+          setCurrentHeroIdx(0);
+          setHeroProgress(0);
+        }
+      }, [visibleHeroSlides.length, currentHeroIdx]);
+
       // 히어로 슬라이드 진행 상태 및 5초 타이머 제어
       useEffect(() => {
         if (activePage !== 'home') return;
-        const currentSlide = heroSlides[currentHeroIdx];
+        const currentSlide = visibleHeroSlides[currentHeroIdx];
         if (!currentSlide) return;
 
         if (currentSlide.mediaType === 'video') {
@@ -710,21 +716,20 @@
           return;
         }
 
-        // 이미지 슬라이드: 5초간 유지 + 하단 진행 바 애니메이션
         if (isHeroPaused) return;
         const intervalMs = 50;
         const step = (intervalMs / 5000) * 100;
         const timer = setInterval(() => {
           setHeroProgress((prev) => {
             if (prev + step >= 100) {
-              setCurrentHeroIdx((idx) => (idx + 1) % heroSlides.length);
+              setCurrentHeroIdx((idx) => (idx + 1) % visibleHeroSlides.length);
               return 0;
             }
             return prev + step;
           });
         }, intervalMs);
         return () => clearInterval(timer);
-      }, [activePage, currentHeroIdx, isHeroPaused, heroSlides]);
+      }, [activePage, currentHeroIdx, isHeroPaused, visibleHeroSlides]);
 
       // 롤링 배너 자동 슬라이드
       useEffect(() => {
@@ -738,6 +743,30 @@
         setCurrentHeroIdx(idx);
         setHeroProgress(0);
         setIsHeroPaused(false);
+      };
+
+      const handleHeroPrev = () => {
+        setCurrentHeroIdx((prev) => (prev - 1 + visibleHeroSlides.length) % visibleHeroSlides.length);
+        setHeroProgress(0);
+      };
+
+      const handleHeroNext = () => {
+        setCurrentHeroIdx((prev) => (prev + 1) % visibleHeroSlides.length);
+        setHeroProgress(0);
+      };
+
+      const handleHeroPointerStart = (clientX) => {
+        swipeStartXRef.current = clientX;
+      };
+
+      const handleHeroPointerEnd = (clientX) => {
+        if (swipeStartXRef.current === null) return;
+        const diff = swipeStartXRef.current - clientX;
+        if (Math.abs(diff) > 45) {
+          if (diff > 0) handleHeroNext();
+          else handleHeroPrev();
+        }
+        swipeStartXRef.current = null;
       };
 
       const handleAdminLogin = (e) => {
@@ -787,7 +816,6 @@
         if (!file) return;
         const objectUrl = URL.createObjectURL(file);
         const isVideo = file.type.startsWith('video/');
-        setVideoSrcFallback(false);
         setHeroSlides((prev) =>
           prev.map((s) =>
             s.slotNumber === slotNumber
@@ -795,10 +823,31 @@
               : s
           )
         );
-        showToast(`0${slotNumber}번 슬롯 미디어가 업데이트되었습니다.`);
+        showToast(`${String(slotNumber).padStart(2, '0')}번 슬롯 미디어가 업데이트되었습니다.`);
       };
 
-      // 현재 보고 있는 화면의 상품/서비스 자동 컨텍스트 (빠른상담 바 연동)
+      const handleAddHeroBannerSlot = () => {
+        if (heroSlides.length >= 10) {
+          return showToast('히어로 배너는 최대 10개까지만 등록할 수 있습니다.');
+        }
+        const nextNum = heroSlides.length + 1;
+        const newSlot = {
+          id: `hero-${Date.now()}`,
+          slotNumber: nextNum,
+          isSelected: true,
+          mediaType: 'image',
+          mediaUrl: 'https://images.unsplash.com/photo-1497366811353-6870744d04b2?auto=format&fit=crop&w=1600&q=80',
+          badge: `PROMOTION BANNER ${String(nextNum).padStart(2, '0')}`,
+          titlePrefix: 'Smart B2B ',
+          titleItalic: 'rental',
+          titleSuffix: `\ncampaign ${String(nextNum).padStart(2, '0')}.`,
+          subtitle: '관리자에서 등록 및 노출 선택된 맞춤형 프로모션 배너입니다.',
+          ctaText: '자세히 보기'
+        };
+        setHeroSlides((prev) => [...prev, newSlot]);
+        showToast(`${String(nextNum).padStart(2, '0')}번 배너 슬롯이 추가되었습니다.`);
+      };
+
       const getCurrentContext = () => {
         if (activePage === 'shop' && selectedShopProduct) {
           return {
@@ -832,11 +881,14 @@
 
       const currentContext = getCurrentContext();
 
+      // 빠른상담 제출 핸들러 (요청하신 개인정보 수집이용동의 미체크/체크 안내 문구 정확 반영)
       const handleQuickSubmit = (e) => {
         e.preventDefault();
         if (!quickName.trim()) return showToast('성함(담당자명)을 입력해 주세요.');
         if (quickPhone.replace(/[^0-9]/g, '').length < 10) return showToast('올바른 연락처를 입력해 주세요.');
-        if (!quickAgree) return showToast('개인정보 수집·이용에 동의해 주세요.');
+        if (!quickAgree) {
+          return showToast('개인정보 수집이용동의를 하셔야 정상접수가 가능합니다.');
+        }
 
         const newLead = {
           id: `lead-${Date.now()}`,
@@ -866,14 +918,16 @@
         setQuickPhone('');
         setQuickAgree(false);
         setMobileQuickOpen(false);
-        showToast('정상적으로 상담이 접수되었습니다. 24시간 이내 연락드리겠습니다.');
+        showToast('상담신청이 정상 접수되었습니다');
       };
 
       const handleServiceConsultSubmit = (e) => {
         e.preventDefault();
         if (!consultName.trim()) return showToast('담당자 성함을 입력해 주세요.');
         if (consultPhone.replace(/[^0-9]/g, '').length < 10) return showToast('연락처를 정확히 입력해 주세요.');
-        if (!consultAgree) return showToast('개인정보 수집 및 이용에 동의해 주세요.');
+        if (!consultAgree) {
+          return showToast('개인정보 수집이용동의를 하셔야 정상접수가 가능합니다.');
+        }
 
         const newLead = {
           id: `lead-${Date.now()}`,
@@ -899,7 +953,7 @@
         setConsultPhone('');
         setConsultMemo('');
         setConsultAgree(false);
-        showToast('정상적으로 상담이 접수되었습니다. 24시간 이내 연락드리겠습니다.');
+        showToast('상담신청이 정상 접수되었습니다');
       };
 
       const handleAddShopProduct = (e) => {
@@ -963,7 +1017,7 @@
         showToast(`[${created.industry}] 업종별 컨셉 랜딩페이지가 생성되었습니다.`);
       };
 
-      const activeHeroSlide = heroSlides[currentHeroIdx] || heroSlides[0];
+      const activeHeroSlide = visibleHeroSlides[currentHeroIdx] || visibleHeroSlides[0];
       const activeService = SERVICE_DETAILS[activeServiceKey] || SERVICE_DETAILS.corporate;
       const activeLanding = landings.find((l) => l.id === activeLandingId) || landings[0];
 
@@ -985,30 +1039,25 @@
       const totalLandingViews = landings.reduce((acc, l) => acc + (l.views || 0), 0);
       const totalLandingLeads = landings.reduce((acc, l) => acc + (l.leads || 0), 0);
 
-      const resolvedHeroVideoUrl =
-        activeHeroSlide.slotNumber === 1 && videoSrcFallback && activeHeroSlide.fallbackVideoUrl
-          ? activeHeroSlide.fallbackVideoUrl
-          : activeHeroSlide.mediaUrl;
-
       return (
         <div className="min-h-screen flex flex-col">
           {/* ================================================================= */}
-          {/* 상단 플로팅 캡슐 내비게이션 (상단 로고 20% 확대 + 우측 흐린 '먼슬리' 60% 표기 + '렌탈기획전') */}
+          {/* 상단 플로팅 캡슐 내비게이션 (로고 20% 확대 + 우측 흐린 '먼슬리' 60% 표기 + 우측 '렌탈기획전' 버튼) */}
           {/* ================================================================= */}
           <header className="fixed top-4 inset-x-0 z-40 px-4 sm:px-6 pointer-events-none">
             <div className="max-w-7xl mx-auto pointer-events-auto">
-              <div className="rounded-full bg-[#0F1218]/85 backdrop-blur-2xl border border-white/10 shadow-[0_20px_50px_rgba(0,0,0,0.65)] px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
-                {/* 좌측 공식 로고 (20% 확대 + 우측 흐린 한글 '먼슬리' 60% 비율) */}
+              <div className="rounded-full bg-[#0F1218]/85 backdrop-blur-2xl border border-white/10 shadow-[0_20px_50px_rgba(0,0,0,0.65)] px-4 sm:px-6 h-16 sm:h-[70px] flex items-center justify-between gap-3">
+                {/* 좌측 공식 로고 (20% 확대 + 우측 흐린 한글 '먼슬리' 60% 비율 표기) */}
                 <button
                   onClick={() => {
                     setActivePage('home');
                     setPromoLandingBarOpen(false);
                     window.scrollTo({ top: 0, behavior: 'smooth' });
                   }}
-                  className="flex items-center gap-1.5 shrink-0 focus:outline-none group"
+                  className="flex items-center gap-1.5 shrink-0 focus:outline-none"
                 >
-                  <MonthlyLogo className="h-[34px] sm:h-[38px]" dark={true} />
-                  <span className="text-[12px] sm:text-[14px] font-bold text-white/40 group-hover:text-white/60 transition tracking-tight leading-none mt-1">
+                  <MonthlyLogo className="h-8 sm:h-10" dark={true} />
+                  <span className="text-xs sm:text-sm font-bold text-white/40 tracking-tight mt-1">
                     먼슬리
                   </span>
                 </button>
@@ -1100,28 +1149,29 @@
           </header>
 
           {/* ================================================================= */}
-          {/* VIEW 1: 메인 홈페이지 (Verdant & Stodio 하이엔드 다크 앰비언트 무드) */}
+          {/* VIEW 1: 메인 홈페이지 */}
           {/* ================================================================= */}
           {activePage === 'home' && (
             <main className="flex-1">
-              {/* 1. 메인 히어로 미디어 섹션 (01 홍보영상 자동종료 전환 + 02/03 5초 프로그레스 바 + 일시정지 컨트롤) */}
-              <section className="relative min-h-[88vh] flex flex-col justify-between pt-28 pb-10 px-4 sm:px-6 overflow-hidden border-b border-white/10">
-                {/* 배경 영상 / 이미지 */}
+              {/* 1. 메인 히어로 미디어 섹션 (드래그·스와이프 전환 + 01 전체화면 영상 + 선택된 배너 5초 프로그레스 바) */}
+              <section
+                onTouchStart={(e) => handleHeroPointerStart(e.touches[0].clientX)}
+                onTouchEnd={(e) => handleHeroPointerEnd(e.changedTouches[0].clientX)}
+                onMouseDown={(e) => handleHeroPointerStart(e.clientX)}
+                onMouseUp={(e) => handleHeroPointerEnd(e.clientX)}
+                className="relative min-h-[88vh] flex flex-col justify-between pt-28 pb-10 px-4 sm:px-6 overflow-hidden border-b border-white/10 select-none cursor-grab active:cursor-grabbing"
+              >
+                {/* 배경 영상 / 이미지 (01번 브랜드 홍보영상은 투명 레이어 없이 전체화면 원본 재생) */}
                 <div className="absolute inset-0 z-0">
                   {activeHeroSlide.mediaType === 'video' ? (
                     <video
-                      key={resolvedHeroVideoUrl}
+                      key={activeHeroSlide.mediaUrl}
                       ref={heroVideoRef}
-                      src={resolvedHeroVideoUrl}
+                      src={activeHeroSlide.mediaUrl}
                       poster={activeHeroSlide.posterUrl}
                       autoPlay
                       muted
                       playsInline
-                      onError={() => {
-                        if (!videoSrcFallback && activeHeroSlide.fallbackVideoUrl) {
-                          setVideoSrcFallback(true);
-                        }
-                      }}
                       onTimeUpdate={(e) => {
                         const v = e.currentTarget;
                         if (v.duration > 0) {
@@ -1129,76 +1179,93 @@
                         }
                       }}
                       onEnded={() => {
-                        setCurrentHeroIdx((prev) => (prev + 1) % heroSlides.length);
+                        setCurrentHeroIdx((prev) => (prev + 1) % visibleHeroSlides.length);
                         setHeroProgress(0);
                       }}
-                      className="w-full h-full object-cover opacity-50"
+                      className={`w-full h-full ${
+                        activeHeroSlide.slotNumber === 1
+                          ? 'object-contain bg-black opacity-100'
+                          : 'object-cover opacity-45'
+                      }`}
                     />
                   ) : (
                     <img
                       key={activeHeroSlide.mediaUrl}
                       src={activeHeroSlide.mediaUrl}
                       alt={activeHeroSlide.badge}
-                      className="w-full h-full object-cover opacity-40 transition-all duration-700"
+                      className="w-full h-full object-cover opacity-45 transition-all duration-700 pointer-events-none"
                     />
                   )}
-                  <div className="absolute inset-0 bg-gradient-to-b from-[#090B0E]/80 via-[#090B0E]/55 to-[#090B0E]"></div>
-                  <div className="absolute top-1/4 left-1/2 -translate-x-1/2 w-[560px] h-[340px] bg-rose-500/15 blur-[130px] rounded-full pointer-events-none"></div>
+                  {activeHeroSlide.slotNumber !== 1 && (
+                    <>
+                      <div className="absolute inset-0 bg-gradient-to-b from-[#090B0E]/85 via-[#090B0E]/60 to-[#090B0E]"></div>
+                      <div className="absolute top-1/4 left-1/2 -translate-x-1/2 w-[560px] h-[340px] bg-rose-500/15 blur-[130px] rounded-full pointer-events-none"></div>
+                    </>
+                  )}
                 </div>
 
-                {/* 중앙 에디토리얼 히어로 카피 */}
-                <div className="relative z-10 max-w-5xl mx-auto text-center my-auto py-12 animate-fade-in">
-                  <span className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/[0.06] border border-white/15 text-xs font-extrabold text-[#FF9E96] mb-6 backdrop-blur-md">
-                    <span className="w-2 h-2 rounded-full bg-[#FF7A70] animate-ping"></span>
-                    {activeHeroSlide.badge}
-                  </span>
-
-                  <h1 className="text-4xl sm:text-6xl lg:text-7xl font-black tracking-tight text-white leading-[1.12] whitespace-pre-line">
-                    {activeHeroSlide.titlePrefix}
-                    <span className="font-editorial italic font-normal text-[#FF8A80] text-5xl sm:text-7xl lg:text-8xl px-1">
-                      {activeHeroSlide.titleItalic}
+                {/* 중앙 에디토리얼 히어로 카피 (01번 브랜드 홍보영상일 때는 영상만 보이도록 제거) */}
+                {activeHeroSlide.slotNumber !== 1 ? (
+                  <div className="relative z-10 max-w-5xl mx-auto text-center my-auto py-12 animate-fade-in">
+                    <span className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/[0.06] border border-white/15 text-xs font-extrabold text-[#FF9E96] mb-6 backdrop-blur-md">
+                      <span className="w-2 h-2 rounded-full bg-[#FF7A70] animate-ping"></span>
+                      {activeHeroSlide.badge}
                     </span>
-                    {activeHeroSlide.titleSuffix}
-                  </h1>
 
-                  <p className="text-sm sm:text-lg text-slate-300 max-w-2xl mx-auto mt-6 leading-relaxed">
-                    {activeHeroSlide.subtitle}
-                  </p>
+                    <h1 className="text-4xl sm:text-6xl lg:text-7xl font-black tracking-tight text-white leading-[1.12] whitespace-pre-line">
+                      {activeHeroSlide.titlePrefix}
+                      <span className="font-editorial italic font-normal text-[#FF8A80] text-5xl sm:text-7xl lg:text-8xl px-1">
+                        {activeHeroSlide.titleItalic}
+                      </span>
+                      {activeHeroSlide.titleSuffix}
+                    </h1>
 
-                  <div className="flex flex-wrap items-center justify-center gap-3.5 mt-9">
-                    <button
-                      onClick={() => {
-                        if (currentHeroIdx === 0) setPromoLandingBarOpen(true);
-                        else if (currentHeroIdx === 1) {
-                          setActiveServiceKey('cardSales');
-                          setActivePage('service');
-                        } else {
-                          setActivePage('shop');
-                        }
-                        window.scrollTo({ top: 0, behavior: 'smooth' });
-                      }}
-                      className="coral-glow-btn px-7 py-4 rounded-full text-white text-sm font-black inline-flex items-center gap-2"
-                    >
-                      <span>{activeHeroSlide.ctaText}</span>
-                      <i data-lucide="arrow-right" className="w-4 h-4"></i>
-                    </button>
+                    <p className="text-sm sm:text-lg text-slate-300 max-w-2xl mx-auto mt-6 leading-relaxed">
+                      {activeHeroSlide.subtitle}
+                    </p>
 
-                    <button
-                      onClick={scrollToMainConsult}
-                      className="px-7 py-4 rounded-full bg-white/[0.07] hover:bg-white/[0.14] border border-white/15 text-white text-sm font-bold backdrop-blur-md transition"
-                    >
-                      무료 맞춤 견적 상담받기
-                    </button>
+                    <div className="flex flex-wrap items-center justify-center gap-3.5 mt-9">
+                      <button
+                        onClick={() => {
+                          if (activeHeroSlide.slotNumber === 2) {
+                            setActiveServiceKey('cardSales');
+                            setActivePage('service');
+                          } else {
+                            setActivePage('shop');
+                          }
+                          window.scrollTo({ top: 0, behavior: 'smooth' });
+                        }}
+                        className="coral-glow-btn px-7 py-4 rounded-full text-white text-sm font-black inline-flex items-center gap-2"
+                      >
+                        <span>{activeHeroSlide.ctaText}</span>
+                        <i data-lucide="arrow-right" className="w-4 h-4"></i>
+                      </button>
+
+                      <button
+                        onClick={scrollToMainConsult}
+                        className="px-7 py-4 rounded-full bg-white/[0.07] hover:bg-white/[0.14] border border-white/15 text-white text-sm font-bold backdrop-blur-md transition"
+                      >
+                        무료 맞춤 견적 상담받기
+                      </button>
+                    </div>
                   </div>
-                </div>
+                ) : (
+                  <div className="flex-1"></div>
+                )}
 
-                {/* 하단 슬라이드 진행 상태 막대(Progress Bar) 및 영상/슬라이드 멈추기 컨트롤 */}
+                {/* 하단 슬라이드 진행 상태 막대 (선택된 슬라이드 개수만큼 동적 표시, 01/VIDEO, 02/5S, 03/5S, 04/5S...) */}
                 <div className="relative z-10 max-w-5xl mx-auto w-full pt-4">
-                  <div className="rounded-2xl bg-[#0D1016]/85 backdrop-blur-xl border border-white/10 p-3.5 sm:p-4 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4">
-                    <div className="grid grid-cols-3 gap-3 flex-1">
-                      {heroSlides.map((slide, idx) => {
+                  <div className="rounded-2xl bg-[#0D1016]/85 backdrop-blur-xl border border-white/10 p-3.5 sm:p-4">
+                    <div
+                      className="grid gap-3 flex-1"
+                      style={{
+                        gridTemplateColumns: `repeat(${Math.min(visibleHeroSlides.length, 5)}, minmax(0, 1fr))`
+                      }}
+                    >
+                      {visibleHeroSlides.map((slide, idx) => {
                         const isActive = idx === currentHeroIdx;
                         const fillPercent = idx < currentHeroIdx ? 100 : isActive ? heroProgress : 0;
+                        const numLabel = String(idx + 1).padStart(2, '0');
                         return (
                           <button
                             key={slide.id}
@@ -1207,7 +1274,7 @@
                           >
                             <div className="flex items-center justify-between text-[11px] font-black mb-1.5">
                               <span className={isActive ? 'text-[#FF8A80]' : 'text-slate-400 group-hover:text-white'}>
-                                0{slide.slotNumber}. {slide.mediaType === 'video' ? '브랜드 홍보영상' : `기획 배너 0${slide.slotNumber}`}
+                                {numLabel}
                               </span>
                               <span className="text-[10px] text-slate-500">
                                 {slide.mediaType === 'video' ? 'VIDEO' : '5S'}
@@ -1223,16 +1290,6 @@
                         );
                       })}
                     </div>
-
-                    {/* 영상 및 슬라이드 일시정지/재생 버튼 */}
-                    <button
-                      type="button"
-                      onClick={() => setIsHeroPaused((prev) => !prev)}
-                      className="px-4 py-2 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-xs font-black text-white flex items-center justify-center gap-1.5 shrink-0 transition"
-                    >
-                      <i data-lucide={isHeroPaused ? 'play' : 'pause'} className="w-3.5 h-3.5 text-[#FF8A80]"></i>
-                      <span>{isHeroPaused ? '재생하기' : activeHeroSlide.mediaType === 'video' ? '영상 멈추기' : '일시정지'}</span>
-                    </button>
                   </div>
                 </div>
               </section>
@@ -1240,7 +1297,6 @@
               {/* 2. Verdant & Stodio 스타일 3대 핵심 인터랙티브 다이어그램 벤토 섹션 */}
               <section className="max-w-7xl mx-auto px-4 sm:px-6 py-20">
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                  {/* Card 1: 데이터·결제 통합 플로우 */}
                   <div className="dark-glass-card rounded-3xl p-7 flex flex-col justify-between">
                     <div>
                       <div className="w-10 h-10 rounded-xl bg-rose-500/15 border border-rose-400/30 flex items-center justify-center text-[#FF8A80] mb-5">
@@ -1264,7 +1320,6 @@
                     </div>
                   </div>
 
-                  {/* Card 2: 성장 곡선 차트 (+240%) */}
                   <div className="dark-glass-card rounded-3xl p-7 flex flex-col justify-between">
                     <div>
                       <div className="w-10 h-10 rounded-xl bg-rose-500/15 border border-rose-400/30 flex items-center justify-center text-[#FF8A80] mb-5">
@@ -1301,7 +1356,6 @@
                     </div>
                   </div>
 
-                  {/* Card 3: 리스크 제로 레이더 */}
                   <div className="dark-glass-card rounded-3xl p-7 flex flex-col justify-between">
                     <div>
                       <div className="w-10 h-10 rounded-xl bg-rose-500/15 border border-rose-400/30 flex items-center justify-center text-[#FF8A80] mb-5">
@@ -1371,7 +1425,7 @@
                 </div>
               </section>
 
-              {/* 4. Monthly SHOP 섹션 (딥 에메랄드·틸 그라데이션 배색 + 내부 하단 업종별 특화 렌탈 기획전 롤링 배너 통합) */}
+              {/* 4. Monthly SHOP 섹션 */}
               <section className="max-w-7xl mx-auto px-4 sm:px-6 pb-24">
                 <div className="rounded-[32px] bg-gradient-to-br from-[#0F292E] via-[#133B3F] to-[#0B171E] border border-emerald-400/25 p-8 sm:p-12 shadow-[0_28px_70px_-15px_rgba(16,185,129,0.22)]">
                   <div className="max-w-3xl">
@@ -1455,7 +1509,7 @@
                 </div>
               </section>
 
-              {/* 5. 각 서비스 상담신청 섹션 (서비스별 콤보박스 구분) */}
+              {/* 5. 각 서비스 상담신청 섹션 */}
               <section ref={consultSectionRef} className="max-w-5xl mx-auto px-4 sm:px-6 pb-24">
                 <div className="dark-glass-card rounded-[32px] p-7 sm:p-11">
                   <div className="text-center max-w-xl mx-auto mb-8">
@@ -1557,14 +1611,13 @@
                 </div>
               </section>
 
-              {/* 6. FAQ 섹션 (서비스별 탭 구분, 여유로운 상하 패딩, 배지 너비 통일로 질문 시작점 일직선 정렬, 호버 강조) */}
+              {/* 6. FAQ 섹션 */}
               <section className="max-w-5xl mx-auto px-4 sm:px-6 pb-24">
                 <div className="text-center mb-8">
                   <span className="text-xs font-black text-[#FF8A80] uppercase">FREQUENTLY ASKED QUESTIONS</span>
                   <h2 className="text-2xl sm:text-3xl font-black text-white mt-1.5">자주 묻는 질문</h2>
                 </div>
 
-                {/* 서비스별 탭 메뉴 */}
                 <div className="flex flex-wrap justify-center gap-2 mb-8">
                   {['전체', '기업렌탈', '카드매출렌탈', 'PG/VAN', '제품 렌탈화'].map((tab) => (
                     <button
@@ -1581,7 +1634,6 @@
                   ))}
                 </div>
 
-                {/* FAQ 아코디언 리스트 */}
                 <div className="space-y-4">
                   {filteredFaqItems.map((item) => {
                     const isOpen = openFaqId === item.id;
@@ -1731,7 +1783,7 @@
           )}
 
           {/* ================================================================= */}
-          {/* VIEW 3: Monthly SHOP (밝은 커머스 마켓플레이스 + 월 납입금 시뮬레이터) */}
+          {/* VIEW 3: Monthly SHOP */}
           {/* ================================================================= */}
           {activePage === 'shop' && (
             <main className="flex-1 pt-32 pb-24 bg-slate-50 text-slate-900">
@@ -1905,7 +1957,7 @@
           )}
 
           {/* ================================================================= */}
-          {/* VIEW 4: 업종별 컨셉 랜딩페이지 (/l/motorcycle 등) */}
+          {/* VIEW 4: 업종별 컨셉 랜딩페이지 */}
           {/* ================================================================= */}
           {activePage === 'landing' && activeLanding && (
             <main className="flex-1 pt-32 pb-24 bg-[#090B0E] text-white">
@@ -1988,7 +2040,7 @@
           )}
 
           {/* ================================================================= */}
-          {/* VIEW 5: 관리자 통합 백오피스 (/admin 접속 + lendmarketkor@gmail.com 인증 필수) */}
+          {/* VIEW 5: 관리자 통합 백오피스 (/admin + lendmarketkor@gmail.com 인증) */}
           {/* ================================================================= */}
           {activePage === 'admin' && !isAdminAuthenticated && (
             <main className="flex-1 pt-36 pb-24 bg-[#090B0E] text-white flex items-center justify-center px-4">
@@ -2060,7 +2112,7 @@
                       { id: 'leads', label: `2. 상담접수 통합관리 (${leads.length})` },
                       { id: 'products', label: '3. 렌탈상품 등록관리' },
                       { id: 'landings', label: '4. 랜딩페이지 제작/관리' },
-                      { id: 'hero', label: '5. 히어로 영상/배너 관리' }
+                      { id: 'hero', label: `5. 히어로 영상/배너 (${heroSlides.length}/10)` }
                     ].map((t) => (
                       <button
                         key={t.id}
@@ -2153,7 +2205,7 @@
                   </div>
                 )}
 
-                {/* 2. 상담접수 통합관리 (이름/연락처/상태/삭제 관리) */}
+                {/* 2. 상담접수 통합관리 */}
                 {adminTab === 'leads' && (
                   <div className="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm overflow-x-auto">
                     <h3 className="text-base font-black text-slate-900 mb-4">
@@ -2390,7 +2442,7 @@
 
                     <div className="lg:col-span-7 bg-white rounded-3xl p-6 border border-slate-200 shadow-sm space-y-3">
                       <h3 className="text-base font-black text-slate-900">
-                        생성된 랜딩페이지 목록 (노출 제어 및 렌탈기획전 대표 지정)
+                        생성된 랜딩페이지 목록 (노출 제어 및 대표 지정)
                       </h3>
                       {landings.map((l) => (
                         <div
@@ -2455,24 +2507,86 @@
                   </div>
                 )}
 
-                {/* 5. 히어로 영상/배너 및 카카오채널 설정 */}
+                {/* 5. 히어로 영상/배너 관리 (최대 10개 추가 및 노출 선택 제어) */}
                 {adminTab === 'hero' && (
                   <div className="space-y-6">
+                    <div className="bg-white rounded-3xl p-5 border border-slate-200 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                      <div>
+                        <h3 className="text-sm font-black text-slate-900">
+                          메인 히어로 슬라이드 관리 (등록 {heroSlides.length}개 / 최대 10개 · 현재 메인 노출 {visibleHeroSlides.length}개)
+                        </h3>
+                        <p className="text-xs text-slate-500 mt-0.5">
+                          01번은 항상 브랜드 홍보영상으로 고정되며, 02~10번은 [메인 노출 ON]으로 선택된 항목만 메인 화면 및 하단 진행 막대에 표시됩니다.
+                        </p>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={handleAddHeroBannerSlot}
+                        className="px-4 py-2.5 rounded-xl bg-[#E25555] hover:bg-rose-600 text-white text-xs font-black shrink-0"
+                      >
+                        + 배너 슬롯 추가 ({heroSlides.length}/10)
+                      </button>
+                    </div>
+
                     <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-                      {heroSlides.map((s) => (
-                        <div key={s.id} className="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm space-y-3">
+                      {heroSlides.map((s, idx) => (
+                        <div
+                          key={s.id}
+                          className={`bg-white rounded-3xl p-6 border shadow-sm space-y-3 ${
+                            idx === 0 || s.isSelected ? 'border-slate-300' : 'border-slate-200 opacity-65'
+                          }`}
+                        >
                           <div className="flex items-center justify-between">
-                            <span className="text-xs font-black text-[#E25555]">SLOT 0{s.slotNumber}</span>
-                            <span className="px-2.5 py-0.5 rounded-full bg-slate-100 text-[11px] font-bold">
-                              {s.slotNumber === 1 ? '영상 전용 (종료 시 02 전환)' : `${s.mediaType.toUpperCase()} (5초 전환)`}
+                            <span className="text-xs font-black text-[#E25555]">
+                              SLOT {String(s.slotNumber).padStart(2, '0')}
                             </span>
+                            {idx === 0 ? (
+                              <span className="px-2.5 py-0.5 rounded-full bg-rose-100 text-[#E25555] text-[11px] font-black">
+                                01번 영상 고정
+                              </span>
+                            ) : (
+                              <div className="flex items-center gap-1.5">
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    setHeroSlides((prev) =>
+                                      prev.map((item) =>
+                                        item.id === s.id ? { ...item, isSelected: !item.isSelected } : item
+                                      )
+                                    )
+                                  }
+                                  className={`px-2.5 py-0.5 rounded-full text-[11px] font-black ${
+                                    s.isSelected
+                                      ? 'bg-emerald-100 text-emerald-700'
+                                      : 'bg-slate-200 text-slate-600'
+                                  }`}
+                                >
+                                  {s.isSelected ? '메인 노출 ON' : '미노출'}
+                                </button>
+                                {heroSlides.length > 3 && (
+                                  <button
+                                    type="button"
+                                    onClick={() =>
+                                      setHeroSlides((prev) =>
+                                        prev
+                                          .filter((item) => item.id !== s.id)
+                                          .map((item, i) => ({ ...item, slotNumber: i + 1 }))
+                                      )
+                                    }
+                                    className="px-2 py-0.5 rounded-full bg-rose-50 text-rose-600 text-[11px] font-bold"
+                                  >
+                                    삭제
+                                  </button>
+                                )}
+                              </div>
+                            )}
                           </div>
                           <p className="text-xs font-bold text-slate-800 line-clamp-1">{s.badge}</p>
                           <label className="block w-full py-2.5 px-4 rounded-xl bg-slate-900 text-white text-center text-xs font-black cursor-pointer hover:bg-slate-800">
-                            {s.slotNumber === 1 ? '홍보 영상 파일 업로드 (MP4)' : '이미지 또는 동영상 업로드'}
+                            {idx === 0 ? '홍보 영상 파일 업로드 (MP4)' : '이미지 또는 동영상 업로드'}
                             <input
                               type="file"
-                              accept={s.slotNumber === 1 ? 'video/*' : 'image/*,video/*'}
+                              accept={idx === 0 ? 'video/*' : 'image/*,video/*'}
                               onChange={(e) => handleHeroFileUpload(s.slotNumber, e.target.files?.[0])}
                               className="hidden"
                             />
@@ -2508,10 +2622,10 @@
           )}
 
           {/* ================================================================= */}
-          {/* 최하단 상시 고정 상담 바 (2행 구성: 좌측 빠른상담/닫기 버튼 + 문구, 2행 20% 축소 입력창 + 신청하기) */}
+          {/* 최하단 상시 고정 상담 바 (PC 및 모바일 2열 정렬 구조 통일) */}
           {/* ================================================================= */}
           <div className="fixed bottom-0 inset-x-0 w-full z-50 sticky-consult-glass border-t border-slate-800 text-white shadow-2xl">
-            {/* 1행: 좌측 버튼('빠른상담' <-> '닫기' 동일 규격·위치) + '모든 상담을 빠르게 받을 수 있습니다.' */}
+            {/* 1행: 좌측 버튼('빠른상담' <-> '닫기') + '모든 상담을 빠르게 받을 수 있습니다.' */}
             <div className="w-full px-4 sm:px-8 py-3.5 flex items-center justify-start gap-4">
               <button
                 type="button"
@@ -2527,68 +2641,75 @@
               </p>
             </div>
 
-            {/* 2행: 펼침 입력 폼 (입력창 20% 축소, '신청하기' 버튼) */}
+            {/* 2행: 펼침 입력 폼 (모바일: 1줄 이름·연락처 2열 / 2줄 좌측 개인정보 동의+내용확인, 우측 신청하기 버튼) */}
             {mobileQuickOpen && (
               <form
                 onSubmit={handleQuickSubmit}
-                className="w-full px-4 sm:px-8 py-3.5 border-t border-white/10 bg-[#080A0E] flex flex-col sm:flex-row items-stretch sm:items-center justify-start gap-3 animate-fade-in"
+                className="w-full px-4 sm:px-8 py-3.5 border-t border-white/10 bg-[#080A0E] animate-fade-in"
               >
-                <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
-                  <input
-                    id="quick-name-input"
-                    type="text"
-                    placeholder="이름 (담당자명)"
-                    value={quickName}
-                    onChange={(e) => setQuickName(e.target.value)}
-                    className="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2.5 text-xs text-white placeholder-slate-400 focus:outline-none focus:border-[#E25555] sm:w-32"
-                  />
-                  <input
-                    type="tel"
-                    placeholder="010-0000-0000"
-                    value={quickPhone}
-                    onChange={(e) => setQuickPhone(formatPhone(e.target.value))}
-                    className="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2.5 text-xs text-white placeholder-slate-400 focus:outline-none focus:border-[#E25555] sm:w-36"
-                  />
-
-                  <label className="inline-flex items-center gap-1.5 text-[11px] text-slate-300 cursor-pointer shrink-0 px-1">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-start gap-3">
+                  {/* 입력창 2개 가로 나란히 배치 (모바일 2열, PC 고정폭) */}
+                  <div className="grid grid-cols-2 sm:flex items-center gap-2.5">
                     <input
-                      type="checkbox"
-                      checked={quickAgree}
-                      onChange={(e) => setQuickAgree(e.target.checked)}
-                      className="w-3.5 h-3.5 accent-[#E25555]"
+                      id="quick-name-input"
+                      type="text"
+                      placeholder="이름 (담당자명)"
+                      value={quickName}
+                      onChange={(e) => setQuickName(e.target.value)}
+                      className="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2.5 text-xs text-white placeholder-slate-400 focus:outline-none focus:border-[#E25555] sm:w-32"
                     />
-                    <span>개인정보 수집·이용 동의</span>
-                    <button
-                      type="button"
-                      onClick={() => setPrivacyModalOpen(true)}
-                      className="underline text-slate-200 hover:text-white font-bold"
-                    >
-                      [내용확인]
-                    </button>
-                  </label>
+                    <input
+                      type="tel"
+                      placeholder="010-0000-0000"
+                      value={quickPhone}
+                      onChange={(e) => setQuickPhone(formatPhone(e.target.value))}
+                      className="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2.5 text-xs text-white placeholder-slate-400 focus:outline-none focus:border-[#E25555] sm:w-36"
+                    />
+                  </div>
 
-                  <button
-                    type="submit"
-                    className="px-6 py-2.5 rounded-xl bg-[#E25555] hover:bg-rose-600 text-white text-xs font-black shadow-lg shadow-rose-600/30 transition shrink-0"
-                  >
-                    신청하기
-                  </button>
+                  {/* 개인정보 수집·이용 동의 + [내용확인] & 신청하기 버튼 */}
+                  <div className="flex items-center justify-between sm:justify-start gap-3">
+                    <div className="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-1.5 text-[11px] text-slate-300 px-1">
+                      <label className="inline-flex items-center gap-1.5 cursor-pointer">
+                        <input
+                          type="checkbox"
+                          checked={quickAgree}
+                          onChange={(e) => setQuickAgree(e.target.checked)}
+                          className="w-3.5 h-3.5 accent-[#E25555]"
+                        />
+                        <span>개인정보 수집·이용 동의</span>
+                      </label>
+                      <button
+                        type="button"
+                        onClick={() => setPrivacyModalOpen(true)}
+                        className="underline text-slate-200 hover:text-white font-bold text-left sm:text-center pl-5 sm:pl-0"
+                      >
+                        [내용확인]
+                      </button>
+                    </div>
+
+                    <button
+                      type="submit"
+                      className="px-7 sm:px-6 py-2.5 rounded-xl bg-[#E25555] hover:bg-rose-600 text-white text-xs font-black shadow-lg shadow-rose-600/30 transition shrink-0"
+                    >
+                      신청하기
+                    </button>
+                  </div>
                 </div>
               </form>
             )}
           </div>
 
           {/* ================================================================= */}
-          {/* 공통 푸터 (하단 로고 50% 확대 + 우측 흐린 '먼슬리' 60% 표기 + CONTACT E/C/A/K) */}
+          {/* 공통 푸터 (하단 로고 50% 확대 + 우측 흐린 '먼슬리' 60% 비율 표기) */}
           {/* ================================================================= */}
           <footer className="bg-[#07090C] border-t border-white/10 text-slate-400 py-14 px-4 sm:px-6">
             <div className="max-w-7xl mx-auto">
               <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 pb-10 border-b border-white/10">
-                {/* 좌측 브랜드 로고(50% 확대 + 우측 흐린 한글 '먼슬리' 60% 비율) 및 상담시간 안내 */}
                 <div className="lg:col-span-5 space-y-4">
                   <div className="flex items-center gap-2">
-                    <MonthlyLogo className="h-[42px] sm:h-[44px]" dark={true} />
-                    <span className="text-[15px] sm:text-[16px] font-bold text-white/35 tracking-tight leading-none mt-1.5">
+                    <MonthlyLogo className="h-10 sm:h-11" dark={true} />
+                    <span className="text-sm sm:text-base font-bold text-white/35 tracking-tight mt-1.5">
                       먼슬리
                     </span>
                   </div>
@@ -2601,7 +2722,6 @@
                   </p>
                 </div>
 
-                {/* 우측 CONTACT 정보 (E / C / A / K) */}
                 <div className="lg:col-span-7">
                   <h4 className="text-xs font-black tracking-widest text-[#FF8A80] uppercase mb-4">
                     CONTACT
@@ -2658,7 +2778,6 @@
                 </div>
               </div>
 
-              {/* 하단 저작권 문구 */}
               <div className="pt-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs text-slate-500">
                 <p>© 2026 MONTHLY by LEND MARKET Co., Ltd. All rights reserved.</p>
                 <p className="text-slate-500">(주)렌드마켓 | 대표이사: 박기영</p>
