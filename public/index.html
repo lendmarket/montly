@@ -1042,19 +1042,20 @@
       return (
         <div className="min-h-screen flex flex-col">
           {/* ================================================================= */}
-          {/* 상단 플로팅 캡슐 내비게이션 (로고 20% 확대 + 우측 흐린 '먼슬리' 60% 표기 + 우측 '렌탈기획전' 버튼) */}
+          {/* 상단 플로팅 글래스 캡슐 내비게이션 헤더 & 렌탈기획전 드롭다운 바 */}
           {/* ================================================================= */}
           <header className="fixed top-4 inset-x-0 z-40 px-4 sm:px-6 pointer-events-none">
             <div className="max-w-7xl mx-auto pointer-events-auto">
-              <div className="rounded-full bg-[#0F1218]/85 backdrop-blur-2xl border border-white/10 shadow-[0_20px_50px_rgba(0,0,0,0.65)] px-4 sm:px-6 h-16 sm:h-[70px] flex items-center justify-between gap-3">
-                {/* 좌측 공식 로고 (20% 확대 + 우측 흐린 한글 '먼슬리' 60% 비율 표기) */}
+              <div className="rounded-full bg-[#0D1016]/85 backdrop-blur-2xl border border-white/15 px-4 sm:px-6 py-2.5 flex items-center justify-between shadow-2xl">
+                {/* 좌측 로고 (기존 대비 20% 확대 + 우측 흐린 '먼슬리' 60% 크기) */}
                 <button
+                  type="button"
                   onClick={() => {
                     setActivePage('home');
                     setPromoLandingBarOpen(false);
                     window.scrollTo({ top: 0, behavior: 'smooth' });
                   }}
-                  className="flex items-center gap-1.5 shrink-0 focus:outline-none"
+                  className="flex items-center gap-1.5 focus:outline-none shrink-0"
                 >
                   <MonthlyLogo className="h-8 sm:h-10" dark={true} />
                   <span className="text-xs sm:text-sm font-bold text-white/40 tracking-tight mt-1">
@@ -1062,11 +1063,12 @@
                   </span>
                 </button>
 
-                {/* 중앙 5대 서비스 메뉴 */}
-                <nav className="hidden lg:flex items-center gap-6 text-[13px] font-extrabold">
+                {/* 중앙 5대 핵심 서비스 메뉴 */}
+                <nav className="hidden lg:flex items-center gap-6 text-xs font-extrabold">
                   {Object.values(SERVICE_DETAILS).map((svc) => (
                     <button
                       key={svc.id}
+                      type="button"
                       onClick={() => {
                         setActiveServiceKey(svc.id);
                         setActivePage('service');
@@ -1075,7 +1077,7 @@
                       }}
                       className={`transition ${
                         activePage === 'service' && activeServiceKey === svc.id
-                          ? 'text-[#FF7A70]'
+                          ? 'text-[#FF8A80]'
                           : 'text-slate-300 hover:text-white'
                       }`}
                     >
@@ -1083,6 +1085,7 @@
                     </button>
                   ))}
                   <button
+                    type="button"
                     onClick={() => {
                       setActivePage('shop');
                       setPromoLandingBarOpen(false);
@@ -1096,11 +1099,12 @@
                   </button>
                 </nav>
 
-                {/* 우측 CTA: 렌탈기획전 버튼 */}
+                {/* 우측 CTA 버튼 ('렌탈기획전') */}
                 <div className="flex items-center gap-2">
                   <button
+                    type="button"
                     onClick={openBrandPromoLanding}
-                    className="coral-glow-btn px-4 sm:px-5 py-2.5 rounded-full text-white text-xs font-black flex items-center gap-1.5"
+                    className="coral-glow-btn px-4 sm:px-5 py-2 rounded-full text-white text-xs font-black inline-flex items-center gap-1.5"
                   >
                     <span>렌탈기획전</span>
                     <i data-lucide={promoLandingBarOpen ? 'chevron-up' : 'arrow-right'} className="w-3.5 h-3.5"></i>
@@ -1108,19 +1112,25 @@
                 </div>
               </div>
 
-              {/* 렌탈기획전 클릭 시 바로 하단에 펼쳐지는 업종별 컨셉 랜딩페이지 바 */}
+              {/* 렌탈기획전 클릭 시 하단 노출되는 업종별 특화 컨셉 랜딩페이지 바 */}
               {promoLandingBarOpen && (
-                <div className="mt-2.5 rounded-3xl bg-[#0F131A]/95 backdrop-blur-2xl border border-rose-400/25 p-5 shadow-2xl animate-fade-in">
+                <div className="mt-2.5 rounded-3xl bg-[#0D1016]/95 backdrop-blur-2xl border border-rose-400/30 p-5 shadow-2xl animate-fade-in">
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
                     <div>
-                      <span className="text-[11px] font-black text-[#FF8A80] tracking-wider uppercase">
+                      <span className="text-[10px] font-black text-[#FF8A80] tracking-wider uppercase">
                         INDUSTRY LANDING PAGES
                       </span>
-                      <h3 className="text-base sm:text-lg font-black text-white">업종별 특화 컨셉 랜딩페이지 바로가기</h3>
+                      <h3 className="text-base sm:text-lg font-black text-white">
+                        업종별 특화 컨셉 랜딩페이지 바로가기
+                      </h3>
                     </div>
-                    <span className="text-xs text-slate-400">
-                      업종별 맞춤 혜택 및 전용 프로모션 랜딩페이지로 즉시 이동합니다.
-                    </span>
+                    <button
+                      type="button"
+                      onClick={() => setPromoLandingBarOpen(false)}
+                      className="text-xs font-bold text-slate-400 hover:text-white self-end sm:self-auto"
+                    >
+                      닫기 ✕
+                    </button>
                   </div>
                   <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
                     {landings
@@ -1128,18 +1138,17 @@
                       .map((l) => (
                         <button
                           key={l.id}
+                          type="button"
                           onClick={() => openLandingBySlug(l.slug)}
-                          className={`text-left p-4 rounded-2xl border transition ${
-                            l.isMainPromo
-                              ? 'bg-rose-500/10 border-[#FF7A70]/60 hover:bg-rose-500/20'
-                              : 'bg-white/[0.03] border-white/10 hover:border-white/30 hover:bg-white/[0.06]'
-                          }`}
+                          className="text-left p-4 rounded-2xl bg-white/[0.04] hover:bg-white/[0.09] border border-white/10 hover:border-[#FF7A70]/50 transition group"
                         >
-                          <div className="flex items-center justify-between mb-1.5">
-                            <span className="text-sm font-black text-white">{l.industry}</span>
-                            <i data-lucide="external-link" className="w-3.5 h-3.5 text-slate-400"></i>
+                          <div className="flex items-center justify-between mb-1">
+                            <span className="text-sm font-black text-white group-hover:text-[#FF8A80]">
+                              {l.industry}
+                            </span>
+                            <i data-lucide="external-link" className="w-3.5 h-3.5 text-slate-500 group-hover:text-[#FF8A80]"></i>
                           </div>
-                          <p className="text-xs text-slate-400 line-clamp-1">{l.title}</p>
+                          <p className="text-[11px] text-slate-400 line-clamp-1">{l.title}</p>
                         </button>
                       ))}
                   </div>
@@ -1149,19 +1158,19 @@
           </header>
 
           {/* ================================================================= */}
-          {/* VIEW 1: 메인 홈페이지 */}
+          {/* VIEW 1: 메인 홈페이지 (Verdant & Stodio 하이엔드 다크 앰비언트 무드) */}
           {/* ================================================================= */}
           {activePage === 'home' && (
             <main className="flex-1">
-              {/* 1. 메인 히어로 미디어 섹션 (드래그·스와이프 전환 + 01 전체화면 영상 + 선택된 배너 5초 프로그레스 바) */}
+              {/* 1. 메인 히어로 미디어 섹션 (전체화면 기준 노출 + 20% 블랙 레이어 + 드래그/스와이프 전환) */}
               <section
-                onTouchStart={(e) => handleHeroPointerStart(e.touches[0].clientX)}
-                onTouchEnd={(e) => handleHeroPointerEnd(e.changedTouches[0].clientX)}
                 onMouseDown={(e) => handleHeroPointerStart(e.clientX)}
                 onMouseUp={(e) => handleHeroPointerEnd(e.clientX)}
-                className="relative min-h-[88vh] flex flex-col justify-between pt-28 pb-10 px-4 sm:px-6 overflow-hidden border-b border-white/10 select-none cursor-grab active:cursor-grabbing"
+                onTouchStart={(e) => handleHeroPointerStart(e.touches[0].clientX)}
+                onTouchEnd={(e) => handleHeroPointerEnd(e.changedTouches[0].clientX)}
+                className="relative w-full h-screen min-h-screen flex flex-col justify-between pt-28 pb-10 px-4 sm:px-6 overflow-hidden border-b border-white/10 select-none cursor-grab active:cursor-grabbing"
               >
-                {/* 배경 영상 / 이미지 (01번 브랜드 홍보영상은 투명 레이어 없이 전체화면 원본 재생) */}
+                {/* 배경 영상 / 이미지 */}
                 <div className="absolute inset-0 z-0">
                   {activeHeroSlide.mediaType === 'video' ? (
                     <video
@@ -1182,29 +1191,21 @@
                         setCurrentHeroIdx((prev) => (prev + 1) % visibleHeroSlides.length);
                         setHeroProgress(0);
                       }}
-                      className={`w-full h-full ${
-                        activeHeroSlide.slotNumber === 1
-                          ? 'object-contain bg-black opacity-100'
-                          : 'object-cover opacity-45'
-                      }`}
+                      className="w-full h-full object-cover"
                     />
                   ) : (
                     <img
                       key={activeHeroSlide.mediaUrl}
                       src={activeHeroSlide.mediaUrl}
                       alt={activeHeroSlide.badge}
-                      className="w-full h-full object-cover opacity-45 transition-all duration-700 pointer-events-none"
+                      className="w-full h-full object-cover transition-all duration-700"
                     />
                   )}
-                  {activeHeroSlide.slotNumber !== 1 && (
-                    <>
-                      <div className="absolute inset-0 bg-gradient-to-b from-[#090B0E]/85 via-[#090B0E]/60 to-[#090B0E]"></div>
-                      <div className="absolute top-1/4 left-1/2 -translate-x-1/2 w-[560px] h-[340px] bg-rose-500/15 blur-[130px] rounded-full pointer-events-none"></div>
-                    </>
-                  )}
+                  {/* 50% 블랙 레이어 (기존 20% + 추가 30%) */}
+                  <div className="absolute inset-0 bg-black/50 pointer-events-none"></div>
                 </div>
 
-                {/* 중앙 에디토리얼 히어로 카피 (01번 브랜드 홍보영상일 때는 영상만 보이도록 제거) */}
+                {/* 중앙 에디토리얼 히어로 카피 (01번 홍보영상일 때는 영상만 노출, 02번 이후 배너에서 카피 노출) */}
                 {activeHeroSlide.slotNumber !== 1 ? (
                   <div className="relative z-10 max-w-5xl mx-auto text-center my-auto py-12 animate-fade-in">
                     <span className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/[0.06] border border-white/15 text-xs font-extrabold text-[#FF9E96] mb-6 backdrop-blur-md">
