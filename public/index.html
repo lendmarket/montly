@@ -120,6 +120,7 @@
         isSelected: true,
         mediaType: 'video', // 1번은 항상 브랜드 홍보영상 고정 (종료 시 자동으로 02번 전환)
         mediaUrl: './monthly-brand-film.mp4',
+        mobileMediaUrl: './monthly-brand-film-mobile.mp4', // 모바일(768px 미만) 전용 홍보영상
         posterUrl: 'https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=1600&q=80',
         badge: 'BRAND FILM · monthly. 비즈니스의 시작은 가볍게',
         titlePrefix: 'Business that ',
@@ -571,6 +572,9 @@
       const [currentHeroIdx, setCurrentHeroIdx] = useState(0);
       const [isHeroPaused, setIsHeroPaused] = useState(false);
       const [heroProgress, setHeroProgress] = useState(0);
+      const [isMobileViewport, setIsMobileViewport] = useState(
+        typeof window !== 'undefined' ? window.innerWidth < 768 : false
+      );
       const heroVideoRef = useRef(null);
       const swipeStartXRef = useRef(null);
 
@@ -676,6 +680,12 @@
           window.lucide.createIcons();
         }
       });
+
+      useEffect(() => {
+        const handleResize = () => setIsMobileViewport(window.innerWidth < 768);
+        window.addEventListener('resize', handleResize);
+        return () => window.removeEventListener('resize', handleResize);
+      }, []);
 
       useEffect(() => {
         const checkAdminRoute = () => {
@@ -805,25 +815,32 @@
         if (activePage !== 'home') {
           setActivePage('home');
           setTimeout(() => {
-            consultSectionRef.current?.scrollIntoView({ behavior: 'smooth' });
+            consultSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
           }, 120);
         } else {
-          consultSectionRef.current?.scrollIntoView({ behavior: 'smooth' });
+          consultSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
         }
       };
 
-      const handleHeroFileUpload = (slotNumber, file) => {
+      const handleHeroFileUpload = (slotNumber, file, targetDevice = 'pc') => {
         if (!file) return;
         const objectUrl = URL.createObjectURL(file);
         const isVideo = file.type.startsWith('video/');
         setHeroSlides((prev) =>
-          prev.map((s) =>
-            s.slotNumber === slotNumber
-              ? { ...s, mediaType: slotNumber === 1 ? 'video' : isVideo ? 'video' : 'image', mediaUrl: objectUrl }
-              : s
-          )
+          prev.map((s) => {
+            if (s.slotNumber !== slotNumber) return s;
+            if (slotNumber === 1 && targetDevice === 'mobile') {
+              return { ...s, mediaType: 'video', mobileMediaUrl: objectUrl };
+            }
+            return {
+              ...s,
+              mediaType: slotNumber === 1 ? 'video' : isVideo ? 'video' : 'image',
+              mediaUrl: objectUrl
+            };
+          })
         );
-        showToast(`${String(slotNumber).padStart(2, '0')}번 슬롯 미디어가 업데이트되었습니다.`);
+        const deviceLabel = slotNumber === 1 ? (targetDevice === 'mobile' ? ' (모바일 전용)' : ' (PC 전용)') : '';
+        showToast(`${String(slotNumber).padStart(2, '0')}번 슬롯${deviceLabel} 미디어가 업데이트되었습니다.`);
       };
 
       const handleAddHeroBannerSlot = () => {
@@ -1018,6 +1035,10 @@
       };
 
       const activeHeroSlide = visibleHeroSlides[currentHeroIdx] || visibleHeroSlides[0];
+      const activeHeroVideoSrc =
+        activeHeroSlide.slotNumber === 1 && isMobileViewport && activeHeroSlide.mobileMediaUrl
+          ? activeHeroSlide.mobileMediaUrl
+          : activeHeroSlide.mediaUrl;
       const activeService = SERVICE_DETAILS[activeServiceKey] || SERVICE_DETAILS.corporate;
       const activeLanding = landings.find((l) => l.id === activeLandingId) || landings[0];
 
@@ -1162,21 +1183,21 @@
           {/* ================================================================= */}
           {activePage === 'home' && (
             <main className="flex-1">
-              {/* 1. 메인 히어로 미디어 섹션 (상하좌우 100% 전체 표시 + 상하 틈 제거 + 50% 블랙 레이어 + 드래그/스와이프 전환) */}
+              {/* 1. 메인 히어로 미디어 섹션 (전체화면 기준 + 50% 블랙 레이어 + 드래그/스와이프 전환) */}
               <section
                 onMouseDown={(e) => handleHeroPointerStart(e.clientX)}
                 onMouseUp={(e) => handleHeroPointerEnd(e.clientX)}
                 onTouchStart={(e) => handleHeroPointerStart(e.touches[0].clientX)}
                 onTouchEnd={(e) => handleHeroPointerEnd(e.changedTouches[0].clientX)}
-                className="relative w-full overflow-hidden border-b border-white/10 select-none cursor-grab active:cursor-grabbing bg-[#090B0E]"
+                className="relative min-h-[820px] h-screen flex flex-col justify-between overflow-hidden border-b border-white/10 select-none cursor-grab active:cursor-grabbing"
               >
-                {/* 배경 영상 / 이미지 (상하좌우 잘림 0% — 디바이스 가로폭 100%에 맞춰 원본 비율 그대로 전체 표시) */}
-                <div className="relative w-full">
+                {/* 배경 영상 / 이미지 + 50% 블랙 레이어 */}
+                <div className="absolute inset-0 z-0">
                   {activeHeroSlide.mediaType === 'video' ? (
                     <video
-                      key={activeHeroSlide.mediaUrl}
+                      key={activeHeroVideoSrc}
                       ref={heroVideoRef}
-                      src={activeHeroSlide.mediaUrl}
+                      src={activeHeroVideoSrc}
                       poster={activeHeroSlide.posterUrl}
                       autoPlay
                       muted
@@ -1191,320 +1212,105 @@
                         setCurrentHeroIdx((prev) => (prev + 1) % visibleHeroSlides.length);
                         setHeroProgress(0);
                       }}
-                      className="w-full h-auto block"
+                      className="w-full h-full object-cover"
                     />
                   ) : (
                     <img
                       key={activeHeroSlide.mediaUrl}
                       src={activeHeroSlide.mediaUrl}
                       alt={activeHeroSlide.badge}
-                      className="w-full h-auto max-h-[85vh] object-contain mx-auto block transition-all duration-700"
+                      className="w-full h-full object-cover transition-all duration-700"
                     />
                   )}
-                  {/* 50% 블랙 레이어 */}
                   <div className="absolute inset-0 bg-black/50 pointer-events-none"></div>
-
-                  {/* 중앙 에디토리얼 히어로 카피 (01번 홍보영상일 때는 영상만 노출, 02번 이후 배너에서 카피 노출) */}
-                  {activeHeroSlide.slotNumber !== 1 && (
-                    <div className="absolute inset-0 z-10 flex items-center justify-center px-4 sm:px-6">
-                      <div className="max-w-5xl mx-auto text-center animate-fade-in">
-                        <span className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-white/[0.06] border border-white/15 text-[11px] sm:text-xs font-extrabold text-[#FF9E96] mb-3 sm:mb-5 backdrop-blur-md">
-                          <span className="w-2 h-2 rounded-full bg-[#FF7A70] animate-ping"></span>
-                          {activeHeroSlide.badge}
-                        </span>
-
-                        <h1 className="text-xl sm:text-5xl lg:text-6xl font-black tracking-tight text-white leading-[1.12] whitespace-pre-line">
-                          {activeHeroSlide.titlePrefix}
-                          <span className="font-editorial italic font-normal text-[#FF8A80] text-2xl sm:text-6xl lg:text-7xl px-1">
-                            {activeHeroSlide.titleItalic}
-                          </span>
-                          {activeHeroSlide.titleSuffix}
-                        </h1>
-
-                        <p className="text-xs sm:text-base text-slate-300 max-w-2xl mx-auto mt-2.5 sm:mt-5 leading-relaxed line-clamp-2 sm:line-clamp-none">
-                          {activeHeroSlide.subtitle}
-                        </p>
-
-                        <div className="flex flex-wrap items-center justify-center gap-2.5 sm:gap-3.5 mt-4 sm:mt-8">
-                          <button
-                            onClick={() => {
-                              if (activeHeroSlide.slotNumber === 2) {
-                                setActiveServiceKey('cardSales');
-                                setActivePage('service');
-                              } else {
-                                setActivePage('shop');
-                              }
-                              window.scrollTo({ top: 0, behavior: 'smooth' });
-                            }}
-                            className="coral-glow-btn px-5 sm:px-7 py-2.5 sm:py-3.5 rounded-full text-white text-xs sm:text-sm font-black inline-flex items-center gap-2"
-                          >
-                            <span>{activeHeroSlide.ctaText}</span>
-                            <i data-lucide="arrow-right" className="w-4 h-4"></i>
-                          </button>
-
-                          <button
-                            onClick={scrollToMainConsult}
-                            className="px-5 sm:px-7 py-2.5 sm:py-3.5 rounded-full bg-white/[0.07] hover:bg-white/[0.14] border border-white/15 text-white text-xs sm:text-sm font-bold backdrop-blur-md transition"
-                          >
-                            무료 맞춤 견적 상담받기
-                          </button>
-                        </div>
-                      </div>
-                    </div>
-                  )}
-
-                  {/* 하단 슬라이드 진행 상태 막대 (영상 하단에 자연스럽게 오버레이) */}
-                  <div className="absolute bottom-3 sm:bottom-6 inset-x-0 z-10 px-4 sm:px-6">
-                    <div className="max-w-5xl mx-auto w-full">
-                      <div className="rounded-2xl bg-[#0D1016]/85 backdrop-blur-xl border border-white/10 p-3 sm:p-4">
-                        <div
-                          className="grid gap-3 flex-1"
-                          style={{
-                            gridTemplateColumns: `repeat(${Math.min(visibleHeroSlides.length, 5)}, minmax(0, 1fr))`
-                          }}
-                        >
-                          {visibleHeroSlides.map((slide, idx) => {
-                            const isActive = idx === currentHeroIdx;
-                            const fillPercent = idx < currentHeroIdx ? 100 : isActive ? heroProgress : 0;
-                            const numLabel = String(idx + 1).padStart(2, '0');
-                            return (
-                              <button
-                                key={slide.id}
-                                onClick={() => handleSelectHeroSlide(idx)}
-                                className="text-left group focus:outline-none"
-                              >
-                                <div className="flex items-center justify-between text-[11px] font-black mb-1.5">
-                                  <span className={isActive ? 'text-[#FF8A80]' : 'text-slate-400 group-hover:text-white'}>
-                                    {numLabel}
-                                  </span>
-                                  <span className="text-[10px] text-slate-500">
-                                    {slide.mediaType === 'video' ? 'VIDEO' : '5S'}
-                                  </span>
-                                </div>
-                                <div className="h-1.5 w-full rounded-full bg-white/10 overflow-hidden">
-                                  <div
-                                    className="h-full bg-gradient-to-r from-[#FF7A70] to-[#E25555] transition-all duration-75"
-                                    style={{ width: `${fillPercent}%` }}
-                                  ></div>
-                                </div>
-                              </button>
-                            );
-                          })}
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </section>
-
-              {/* 2. Verdant & Stodio 스타일 3대 핵심 인터랙티브 다이어그램 벤토 섹션 */}
-              <section className="max-w-7xl mx-auto px-4 sm:px-6 py-20">
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                  <div className="dark-glass-card rounded-3xl p-7 flex flex-col justify-between">
-                    <div>
-                      <div className="w-10 h-10 rounded-xl bg-rose-500/15 border border-rose-400/30 flex items-center justify-center text-[#FF8A80] mb-5">
-                        <i data-lucide="layers" className="w-5 h-5"></i>
-                      </div>
-                      <h3 className="text-xl font-black text-white mb-2">Unify your business infra</h3>
-                      <p className="text-xs sm:text-sm text-slate-400 leading-relaxed">
-                        기업렌탈, 카드매출연계, PG/VAN 결제망을 하나의 통합 정산 플랫폼으로 연결합니다.
-                      </p>
-                    </div>
-                    <div className="mt-7 p-4 rounded-2xl bg-black/40 border border-white/5 flex items-center justify-between">
-                      <div className="space-y-2 text-[11px] font-bold text-slate-300">
-                        <div className="px-2.5 py-1 rounded bg-white/5 border border-white/10">기업렌탈</div>
-                        <div className="px-2.5 py-1 rounded bg-white/5 border border-white/10">카드매출</div>
-                        <div className="px-2.5 py-1 rounded bg-white/5 border border-white/10">PG/VAN</div>
-                      </div>
-                      <div className="text-[#FF7A70] text-xs font-black">━━━━▶</div>
-                      <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-[#FF7A70]/30 to-[#E25555]/10 border border-[#FF7A70]/50 flex items-center justify-center shadow-[0_0_25px_rgba(226,85,85,0.3)]">
-                        <span className="font-black text-white text-sm">m.</span>
-                      </div>
-                    </div>
-                  </div>
-
-                  <div className="dark-glass-card rounded-3xl p-7 flex flex-col justify-between">
-                    <div>
-                      <div className="w-10 h-10 rounded-xl bg-rose-500/15 border border-rose-400/30 flex items-center justify-center text-[#FF8A80] mb-5">
-                        <i data-lucide="trending-up" className="w-5 h-5"></i>
-                      </div>
-                      <h3 className="text-xl font-black text-white mb-2">Scale without CAPEX</h3>
-                      <p className="text-xs sm:text-sm text-slate-400 leading-relaxed">
-                        초기 설비투자 비용을 100% 운영 경비로 전환해 현금 유동성과 매출 성장을 극대화합니다.
-                      </p>
-                    </div>
-                    <div className="mt-7 p-4 rounded-2xl bg-black/40 border border-white/5 relative">
-                      <span className="inline-block px-2 py-0.5 rounded bg-[#E25555] text-white text-[10px] font-black mb-2">
-                        ↑ +240% GROWTH
-                      </span>
-                      <svg viewBox="0 0 240 80" className="w-full h-16 overflow-visible">
-                        <defs>
-                          <linearGradient id="growthGrad" x1="0" y1="0" x2="0" y2="1">
-                            <stop offset="0%" stopColor="#FF7A70" stopOpacity="0.45" />
-                            <stop offset="100%" stopColor="#FF7A70" stopOpacity="0" />
-                          </linearGradient>
-                        </defs>
-                        <path
-                          d="M0 68 Q 40 62, 70 46 T 140 34 T 200 16 L 240 6 L 240 80 L 0 80 Z"
-                          fill="url(#growthGrad)"
-                        />
-                        <path
-                          d="M0 68 Q 40 62, 70 46 T 140 34 T 200 16 L 240 6"
-                          fill="none"
-                          stroke="#FF7A70"
-                          strokeWidth="2.5"
-                        />
-                        <circle cx="200" cy="16" r="4" fill="#FFFFFF" stroke="#E25555" strokeWidth="2" />
-                      </svg>
-                    </div>
-                  </div>
-
-                  <div className="dark-glass-card rounded-3xl p-7 flex flex-col justify-between">
-                    <div>
-                      <div className="w-10 h-10 rounded-xl bg-rose-500/15 border border-rose-400/30 flex items-center justify-center text-[#FF8A80] mb-5">
-                        <i data-lucide="shield-check" className="w-5 h-5"></i>
-                      </div>
-                      <h3 className="text-xl font-black text-white mb-2">Zero risk settlement</h3>
-                      <p className="text-xs sm:text-sm text-slate-400 leading-relaxed">
-                        제조사는 납품 즉시 일시불 정산받고, 고객사는 매출 연동형 분납으로 리스크를 제거합니다.
-                      </p>
-                    </div>
-                    <div className="mt-7 p-4 rounded-2xl bg-black/40 border border-white/5 flex items-center justify-center h-28 relative">
-                      <div className="w-24 h-24 rounded-full border border-white/10 flex items-center justify-center">
-                        <div className="w-16 h-16 rounded-full border border-rose-400/25 flex items-center justify-center">
-                          <div className="w-9 h-9 rounded-full bg-rose-500/20 border border-[#FF7A70] flex items-center justify-center text-[#FF8A80]">
-                            <i data-lucide="check" className="w-4 h-4"></i>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </section>
-
-              {/* 3. 4대 핵심 비즈니스 서비스 소개 카드 섹션 */}
-              <section className="max-w-7xl mx-auto px-4 sm:px-6 pb-20">
-                <div className="flex flex-col sm:flex-row sm:items-end justify-between mb-10 gap-3">
-                  <div>
-                    <span className="text-xs font-black text-[#FF8A80] tracking-wider uppercase">CORE SOLUTIONS</span>
-                    <h2 className="text-2xl sm:text-4xl font-black text-white mt-1">
-                      비즈니스 성장을 위한 <span className="font-editorial italic font-normal text-[#FF8A80]">4대 핵심 서비스</span>
-                    </h2>
-                  </div>
-                  <p className="text-xs sm:text-sm text-slate-400">각 서비스를 선택하면 상세 도입 조건과 절차를 확인할 수 있습니다.</p>
                 </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-                  {Object.values(SERVICE_DETAILS).map((svc, idx) => (
-                    <div
-                      key={svc.id}
-                      onClick={() => {
-                        setActiveServiceKey(svc.id);
-                        setActivePage('service');
-                        window.scrollTo({ top: 0, behavior: 'smooth' });
-                      }}
-                      className="dark-glass-card rounded-3xl p-6 cursor-pointer flex flex-col justify-between group"
-                    >
-                      <div>
-                        <div className="flex items-center justify-between mb-4">
-                          <span className="text-xs font-black text-[#FF8A80]">0{idx + 1}</span>
-                          <i
-                            data-lucide="arrow-up-right"
-                            className="w-4 h-4 text-slate-500 group-hover:text-[#FF8A80] transition"
-                          ></i>
-                        </div>
-                        <h3 className="text-xl font-black text-white mb-2">{svc.name}</h3>
-                        <p className="text-xs text-slate-400 leading-relaxed mb-5">{svc.summary}</p>
-                      </div>
-                      <div className="pt-4 border-t border-white/10 flex flex-wrap gap-1.5">
-                        {svc.metrics.map((m, i) => (
-                          <span key={i} className="px-2.5 py-1 rounded-lg bg-white/5 text-[11px] font-bold text-slate-300">
-                            {m.value}
-                          </span>
-                        ))}
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </section>
+                {/* 상단 여백 확보 */}
+                <div className="h-24"></div>
 
-              {/* 4. Monthly SHOP 섹션 */}
-              <section className="max-w-7xl mx-auto px-4 sm:px-6 pb-24">
-                <div className="rounded-[32px] bg-gradient-to-br from-[#0F292E] via-[#133B3F] to-[#0B171E] border border-emerald-400/25 p-8 sm:p-12 shadow-[0_28px_70px_-15px_rgba(16,185,129,0.22)]">
-                  <div className="max-w-3xl">
-                    <span className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-emerald-400/15 border border-emerald-300/30 text-emerald-200 text-xs font-black mb-4">
-                      <i data-lucide="shopping-bag" className="w-3.5 h-3.5"></i>
-                      <span>MONTHLY SHOP · CURATED B2B MARKETPLACE</span>
+                {/* 중앙 에디토리얼 히어로 카피 (01번 홍보영상일 때는 영상만 노출, 02번 이후 배너에서 카피 노출) */}
+                {activeHeroSlide.slotNumber !== 1 ? (
+                  <div className="relative z-10 max-w-5xl mx-auto px-4 sm:px-6 text-center my-auto animate-fade-in">
+                    <span className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/[0.06] border border-white/15 text-xs font-extrabold text-[#FF9E96] mb-6 backdrop-blur-md">
+                      <span className="w-2 h-2 rounded-full bg-[#FF7A70] animate-ping"></span>
+                      {activeHeroSlide.badge}
                     </span>
-                    <h2 className="text-2xl sm:text-4xl font-black text-white leading-tight">
-                      렌탈 상품 스토어에서 직접 비교하고 계산하기 — Monthly SHOP
-                    </h2>
-                    <p className="text-sm sm:text-base text-emerald-100/80 mt-3 leading-relaxed">
-                      카드매출연계 패키지, 배달 오토바이, AI 서빙로봇, 제조 설비, 병·의원 인프라까지 카테고리별 월 납입금을 직접 시뮬레이션하고 신청하세요.
+
+                    <h1 className="text-4xl sm:text-6xl lg:text-7xl font-black tracking-tight text-white leading-[1.08] whitespace-pre-line">
+                      {activeHeroSlide.titlePrefix}
+                      <span className="font-editorial italic font-normal text-[#FF8A80] text-5xl sm:text-7xl lg:text-8xl px-1">
+                        {activeHeroSlide.titleItalic}
+                      </span>
+                      {activeHeroSlide.titleSuffix}
+                    </h1>
+
+                    <p className="text-sm sm:text-lg text-slate-300 max-w-2xl mx-auto mt-6 leading-relaxed">
+                      {activeHeroSlide.subtitle}
                     </p>
-                    <div className="mt-7">
+
+                    <div className="flex flex-wrap items-center justify-center gap-3.5 mt-9">
                       <button
                         onClick={() => {
-                          setActivePage('shop');
+                          if (activeHeroSlide.slotNumber === 2) {
+                            setActiveServiceKey('cardSales');
+                            setActivePage('service');
+                          } else {
+                            setActivePage('shop');
+                          }
                           window.scrollTo({ top: 0, behavior: 'smooth' });
                         }}
-                        className="px-7 py-4 rounded-full bg-emerald-400 hover:bg-emerald-300 text-slate-950 text-sm font-black shadow-lg shadow-emerald-500/25 inline-flex items-center gap-2 transition"
+                        className="coral-glow-btn px-7 py-4 rounded-full text-white text-sm font-black inline-flex items-center gap-2"
                       >
-                        <span>Monthly SHOP 입장하기</span>
-                        <i data-lucide="arrow-up-right" className="w-4 h-4"></i>
+                        <span>{activeHeroSlide.ctaText}</span>
+                        <i data-lucide="arrow-right" className="w-4 h-4"></i>
+                      </button>
+
+                      <button
+                        onClick={scrollToMainConsult}
+                        className="px-7 py-4 rounded-full bg-white/[0.07] hover:bg-white/[0.14] border border-white/15 text-white text-sm font-bold backdrop-blur-md transition"
+                      >
+                        무료 맞춤 견적 상담받기
                       </button>
                     </div>
                   </div>
+                ) : (
+                  <div className="flex-1"></div>
+                )}
 
-                  {/* 통합된 하단 롤링 프로모션 영역 */}
-                  <div className="mt-10 pt-8 border-t border-emerald-300/15">
-                    <div className="flex items-center justify-between mb-4">
-                      <div className="flex items-center gap-2.5">
-                        <span className="px-2.5 py-1 rounded-full bg-emerald-400/20 text-emerald-200 text-[11px] font-black">
-                          ROLLING PROMOTION
-                        </span>
-                        <h3 className="text-sm sm:text-base font-black text-white">업종별 특화 렌탈 기획전</h3>
-                      </div>
-                      <div className="flex items-center gap-1.5">
-                        <button
-                          onClick={() => setRollingIdx((prev) => (prev - 1 + ROLLING_BANNERS.length) % ROLLING_BANNERS.length)}
-                          className="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center"
-                        >
-                          <i data-lucide="chevron-left" className="w-4 h-4"></i>
-                        </button>
-                        <button
-                          onClick={() => setRollingIdx((prev) => (prev + 1) % ROLLING_BANNERS.length)}
-                          className="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center"
-                        >
-                          <i data-lucide="chevron-right" className="w-4 h-4"></i>
-                        </button>
-                      </div>
-                    </div>
-
-                    <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                      {[0, 1, 2].map((offset) => {
-                        const item = ROLLING_BANNERS[(rollingIdx + offset) % ROLLING_BANNERS.length];
-                        const isCenter = offset === 1;
+                {/* 하단 슬라이드 진행 상태 막대 (선택된 슬라이드 개수만큼 동적 표시) */}
+                <div className="relative z-10 max-w-5xl mx-auto w-full px-4 sm:px-6 pb-8">
+                  <div className="rounded-2xl bg-[#0D1016]/85 backdrop-blur-xl border border-white/10 p-3.5 sm:p-4">
+                    <div
+                      className="grid gap-3 flex-1"
+                      style={{
+                        gridTemplateColumns: `repeat(${Math.min(visibleHeroSlides.length, 5)}, minmax(0, 1fr))`
+                      }}
+                    >
+                      {visibleHeroSlides.map((slide, idx) => {
+                        const isActive = idx === currentHeroIdx;
+                        const fillPercent = idx < currentHeroIdx ? 100 : isActive ? heroProgress : 0;
+                        const numLabel = String(idx + 1).padStart(2, '0');
                         return (
-                          <div
-                            key={`${item.id}-${offset}`}
-                            onClick={() => openLandingBySlug(item.targetLandingSlug)}
-                            className={`rounded-2xl p-6 cursor-pointer transition border ${
-                              isCenter
-                                ? 'bg-[#091518]/90 border-emerald-300/50 shadow-xl'
-                                : 'bg-black/30 border-white/10 hover:border-emerald-300/30 opacity-85 hover:opacity-100'
-                            }`}
+                          <button
+                            key={slide.id}
+                            onClick={() => handleSelectHeroSlide(idx)}
+                            className="text-left group focus:outline-none"
                           >
-                            <span className="inline-block px-2.5 py-0.5 rounded-full bg-emerald-400/15 text-emerald-300 text-[11px] font-black mb-2.5">
-                              {item.tag}
-                            </span>
-                            <h4 className="text-base sm:text-lg font-black text-white mb-1.5">{item.title}</h4>
-                            <p className="text-xs text-slate-300 leading-relaxed mb-4">{item.desc}</p>
-                            <span className="text-xs font-black text-emerald-300 inline-flex items-center gap-1">
-                              <span>전용 랜딩페이지 바로가기</span>
-                              <i data-lucide="arrow-up-right" className="w-3.5 h-3.5"></i>
-                            </span>
-                          </div>
+                            <div className="flex items-center justify-between text-[11px] font-black mb-1.5">
+                              <span className={isActive ? 'text-[#FF8A80]' : 'text-slate-400 group-hover:text-white'}>
+                                {numLabel}
+                              </span>
+                              <span className="text-[10px] text-slate-500">
+                                {slide.mediaType === 'video' ? 'VIDEO' : '5S'}
+                              </span>
+                            </div>
+                            <div className="h-1.5 w-full rounded-full bg-white/10 overflow-hidden">
+                              <div
+                                className="h-full bg-gradient-to-r from-[#FF7A70] to-[#E25555] transition-all duration-75"
+                                style={{ width: `${fillPercent}%` }}
+                              ></div>
+                            </div>
+                          </button>
                         );
                       })}
                     </div>
@@ -2585,15 +2391,38 @@
                             )}
                           </div>
                           <p className="text-xs font-bold text-slate-800 line-clamp-1">{s.badge}</p>
-                          <label className="block w-full py-2.5 px-4 rounded-xl bg-slate-900 text-white text-center text-xs font-black cursor-pointer hover:bg-slate-800">
-                            {idx === 0 ? '홍보 영상 파일 업로드 (MP4)' : '이미지 또는 동영상 업로드'}
-                            <input
-                              type="file"
-                              accept={idx === 0 ? 'video/*' : 'image/*,video/*'}
-                              onChange={(e) => handleHeroFileUpload(s.slotNumber, e.target.files?.[0])}
-                              className="hidden"
-                            />
-                          </label>
+                          {idx === 0 ? (
+                            <div className="space-y-2">
+                              <label className="block w-full py-2.5 px-4 rounded-xl bg-slate-900 text-white text-center text-xs font-black cursor-pointer hover:bg-slate-800">
+                                PC용 홍보 영상 업로드 (MP4)
+                                <input
+                                  type="file"
+                                  accept="video/*"
+                                  onChange={(e) => handleHeroFileUpload(s.slotNumber, e.target.files?.[0], 'pc')}
+                                  className="hidden"
+                                />
+                              </label>
+                              <label className="block w-full py-2.5 px-4 rounded-xl bg-[#E25555] text-white text-center text-xs font-black cursor-pointer hover:bg-rose-600">
+                                모바일용 홍보 영상 업로드 (MP4)
+                                <input
+                                  type="file"
+                                  accept="video/*"
+                                  onChange={(e) => handleHeroFileUpload(s.slotNumber, e.target.files?.[0], 'mobile')}
+                                  className="hidden"
+                                />
+                              </label>
+                            </div>
+                          ) : (
+                            <label className="block w-full py-2.5 px-4 rounded-xl bg-slate-900 text-white text-center text-xs font-black cursor-pointer hover:bg-slate-800">
+                              이미지 또는 동영상 업로드
+                              <input
+                                type="file"
+                                accept="image/*,video/*"
+                                onChange={(e) => handleHeroFileUpload(s.slotNumber, e.target.files?.[0], 'pc')}
+                                className="hidden"
+                              />
+                            </label>
+                          )}
                         </div>
                       ))}
                     </div>
