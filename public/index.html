@@ -1162,16 +1162,16 @@
           {/* ================================================================= */}
           {activePage === 'home' && (
             <main className="flex-1">
-              {/* 1. 메인 히어로 미디어 섹션 (전체화면 기준 노출 + 20% 블랙 레이어 + 드래그/스와이프 전환) */}
+              {/* 1. 메인 히어로 미디어 섹션 (상하좌우 100% 전체 표시 + 상하 틈 제거 + 50% 블랙 레이어 + 드래그/스와이프 전환) */}
               <section
                 onMouseDown={(e) => handleHeroPointerStart(e.clientX)}
                 onMouseUp={(e) => handleHeroPointerEnd(e.clientX)}
                 onTouchStart={(e) => handleHeroPointerStart(e.touches[0].clientX)}
                 onTouchEnd={(e) => handleHeroPointerEnd(e.changedTouches[0].clientX)}
-                className="relative w-full h-screen min-h-screen flex flex-col justify-between pt-28 pb-10 px-4 sm:px-6 overflow-hidden border-b border-white/10 select-none cursor-grab active:cursor-grabbing"
+                className="relative w-full overflow-hidden border-b border-white/10 select-none cursor-grab active:cursor-grabbing bg-[#090B0E]"
               >
-                {/* 배경 영상 / 이미지 */}
-                <div className="absolute inset-0 z-0">
+                {/* 배경 영상 / 이미지 (상하좌우 잘림 0% — 디바이스 가로폭 100%에 맞춰 원본 비율 그대로 전체 표시) */}
+                <div className="relative w-full">
                   {activeHeroSlide.mediaType === 'video' ? (
                     <video
                       key={activeHeroSlide.mediaUrl}
@@ -1191,105 +1191,107 @@
                         setCurrentHeroIdx((prev) => (prev + 1) % visibleHeroSlides.length);
                         setHeroProgress(0);
                       }}
-                      className="w-full h-full object-cover"
+                      className="w-full h-auto block"
                     />
                   ) : (
                     <img
                       key={activeHeroSlide.mediaUrl}
                       src={activeHeroSlide.mediaUrl}
                       alt={activeHeroSlide.badge}
-                      className="w-full h-full object-cover transition-all duration-700"
+                      className="w-full h-auto max-h-[85vh] object-contain mx-auto block transition-all duration-700"
                     />
                   )}
-                  {/* 50% 블랙 레이어 (기존 20% + 추가 30%) */}
+                  {/* 50% 블랙 레이어 */}
                   <div className="absolute inset-0 bg-black/50 pointer-events-none"></div>
-                </div>
 
-                {/* 중앙 에디토리얼 히어로 카피 (01번 홍보영상일 때는 영상만 노출, 02번 이후 배너에서 카피 노출) */}
-                {activeHeroSlide.slotNumber !== 1 ? (
-                  <div className="relative z-10 max-w-5xl mx-auto text-center my-auto py-12 animate-fade-in">
-                    <span className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/[0.06] border border-white/15 text-xs font-extrabold text-[#FF9E96] mb-6 backdrop-blur-md">
-                      <span className="w-2 h-2 rounded-full bg-[#FF7A70] animate-ping"></span>
-                      {activeHeroSlide.badge}
-                    </span>
+                  {/* 중앙 에디토리얼 히어로 카피 (01번 홍보영상일 때는 영상만 노출, 02번 이후 배너에서 카피 노출) */}
+                  {activeHeroSlide.slotNumber !== 1 && (
+                    <div className="absolute inset-0 z-10 flex items-center justify-center px-4 sm:px-6">
+                      <div className="max-w-5xl mx-auto text-center animate-fade-in">
+                        <span className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-white/[0.06] border border-white/15 text-[11px] sm:text-xs font-extrabold text-[#FF9E96] mb-3 sm:mb-5 backdrop-blur-md">
+                          <span className="w-2 h-2 rounded-full bg-[#FF7A70] animate-ping"></span>
+                          {activeHeroSlide.badge}
+                        </span>
 
-                    <h1 className="text-4xl sm:text-6xl lg:text-7xl font-black tracking-tight text-white leading-[1.12] whitespace-pre-line">
-                      {activeHeroSlide.titlePrefix}
-                      <span className="font-editorial italic font-normal text-[#FF8A80] text-5xl sm:text-7xl lg:text-8xl px-1">
-                        {activeHeroSlide.titleItalic}
-                      </span>
-                      {activeHeroSlide.titleSuffix}
-                    </h1>
+                        <h1 className="text-xl sm:text-5xl lg:text-6xl font-black tracking-tight text-white leading-[1.12] whitespace-pre-line">
+                          {activeHeroSlide.titlePrefix}
+                          <span className="font-editorial italic font-normal text-[#FF8A80] text-2xl sm:text-6xl lg:text-7xl px-1">
+                            {activeHeroSlide.titleItalic}
+                          </span>
+                          {activeHeroSlide.titleSuffix}
+                        </h1>
 
-                    <p className="text-sm sm:text-lg text-slate-300 max-w-2xl mx-auto mt-6 leading-relaxed">
-                      {activeHeroSlide.subtitle}
-                    </p>
+                        <p className="text-xs sm:text-base text-slate-300 max-w-2xl mx-auto mt-2.5 sm:mt-5 leading-relaxed line-clamp-2 sm:line-clamp-none">
+                          {activeHeroSlide.subtitle}
+                        </p>
 
-                    <div className="flex flex-wrap items-center justify-center gap-3.5 mt-9">
-                      <button
-                        onClick={() => {
-                          if (activeHeroSlide.slotNumber === 2) {
-                            setActiveServiceKey('cardSales');
-                            setActivePage('service');
-                          } else {
-                            setActivePage('shop');
-                          }
-                          window.scrollTo({ top: 0, behavior: 'smooth' });
-                        }}
-                        className="coral-glow-btn px-7 py-4 rounded-full text-white text-sm font-black inline-flex items-center gap-2"
-                      >
-                        <span>{activeHeroSlide.ctaText}</span>
-                        <i data-lucide="arrow-right" className="w-4 h-4"></i>
-                      </button>
-
-                      <button
-                        onClick={scrollToMainConsult}
-                        className="px-7 py-4 rounded-full bg-white/[0.07] hover:bg-white/[0.14] border border-white/15 text-white text-sm font-bold backdrop-blur-md transition"
-                      >
-                        무료 맞춤 견적 상담받기
-                      </button>
-                    </div>
-                  </div>
-                ) : (
-                  <div className="flex-1"></div>
-                )}
-
-                {/* 하단 슬라이드 진행 상태 막대 (선택된 슬라이드 개수만큼 동적 표시, 01/VIDEO, 02/5S, 03/5S, 04/5S...) */}
-                <div className="relative z-10 max-w-5xl mx-auto w-full pt-4">
-                  <div className="rounded-2xl bg-[#0D1016]/85 backdrop-blur-xl border border-white/10 p-3.5 sm:p-4">
-                    <div
-                      className="grid gap-3 flex-1"
-                      style={{
-                        gridTemplateColumns: `repeat(${Math.min(visibleHeroSlides.length, 5)}, minmax(0, 1fr))`
-                      }}
-                    >
-                      {visibleHeroSlides.map((slide, idx) => {
-                        const isActive = idx === currentHeroIdx;
-                        const fillPercent = idx < currentHeroIdx ? 100 : isActive ? heroProgress : 0;
-                        const numLabel = String(idx + 1).padStart(2, '0');
-                        return (
+                        <div className="flex flex-wrap items-center justify-center gap-2.5 sm:gap-3.5 mt-4 sm:mt-8">
                           <button
-                            key={slide.id}
-                            onClick={() => handleSelectHeroSlide(idx)}
-                            className="text-left group focus:outline-none"
+                            onClick={() => {
+                              if (activeHeroSlide.slotNumber === 2) {
+                                setActiveServiceKey('cardSales');
+                                setActivePage('service');
+                              } else {
+                                setActivePage('shop');
+                              }
+                              window.scrollTo({ top: 0, behavior: 'smooth' });
+                            }}
+                            className="coral-glow-btn px-5 sm:px-7 py-2.5 sm:py-3.5 rounded-full text-white text-xs sm:text-sm font-black inline-flex items-center gap-2"
                           >
-                            <div className="flex items-center justify-between text-[11px] font-black mb-1.5">
-                              <span className={isActive ? 'text-[#FF8A80]' : 'text-slate-400 group-hover:text-white'}>
-                                {numLabel}
-                              </span>
-                              <span className="text-[10px] text-slate-500">
-                                {slide.mediaType === 'video' ? 'VIDEO' : '5S'}
-                              </span>
-                            </div>
-                            <div className="h-1.5 w-full rounded-full bg-white/10 overflow-hidden">
-                              <div
-                                className="h-full bg-gradient-to-r from-[#FF7A70] to-[#E25555] transition-all duration-75"
-                                style={{ width: `${fillPercent}%` }}
-                              ></div>
-                            </div>
+                            <span>{activeHeroSlide.ctaText}</span>
+                            <i data-lucide="arrow-right" className="w-4 h-4"></i>
                           </button>
-                        );
-                      })}
+
+                          <button
+                            onClick={scrollToMainConsult}
+                            className="px-5 sm:px-7 py-2.5 sm:py-3.5 rounded-full bg-white/[0.07] hover:bg-white/[0.14] border border-white/15 text-white text-xs sm:text-sm font-bold backdrop-blur-md transition"
+                          >
+                            무료 맞춤 견적 상담받기
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  )}
+
+                  {/* 하단 슬라이드 진행 상태 막대 (영상 하단에 자연스럽게 오버레이) */}
+                  <div className="absolute bottom-3 sm:bottom-6 inset-x-0 z-10 px-4 sm:px-6">
+                    <div className="max-w-5xl mx-auto w-full">
+                      <div className="rounded-2xl bg-[#0D1016]/85 backdrop-blur-xl border border-white/10 p-3 sm:p-4">
+                        <div
+                          className="grid gap-3 flex-1"
+                          style={{
+                            gridTemplateColumns: `repeat(${Math.min(visibleHeroSlides.length, 5)}, minmax(0, 1fr))`
+                          }}
+                        >
+                          {visibleHeroSlides.map((slide, idx) => {
+                            const isActive = idx === currentHeroIdx;
+                            const fillPercent = idx < currentHeroIdx ? 100 : isActive ? heroProgress : 0;
+                            const numLabel = String(idx + 1).padStart(2, '0');
+                            return (
+                              <button
+                                key={slide.id}
+                                onClick={() => handleSelectHeroSlide(idx)}
+                                className="text-left group focus:outline-none"
+                              >
+                                <div className="flex items-center justify-between text-[11px] font-black mb-1.5">
+                                  <span className={isActive ? 'text-[#FF8A80]' : 'text-slate-400 group-hover:text-white'}>
+                                    {numLabel}
+                                  </span>
+                                  <span className="text-[10px] text-slate-500">
+                                    {slide.mediaType === 'video' ? 'VIDEO' : '5S'}
+                                  </span>
+                                </div>
+                                <div className="h-1.5 w-full rounded-full bg-white/10 overflow-hidden">
+                                  <div
+                                    className="h-full bg-gradient-to-r from-[#FF7A70] to-[#E25555] transition-all duration-75"
+                                    style={{ width: `${fillPercent}%` }}
+                                  ></div>
+                                </div>
+                              </button>
+                            );
+                          })}
+                        </div>
+                      </div>
                     </div>
                   </div>
                 </div>
