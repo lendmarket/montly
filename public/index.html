@@ -1,1 +1,4 @@
-﻿Get-Clipboard | Set-Content -Path "C:\Dev\monthly\public\index.html" -Encoding UTF8
+﻿Set-Location "C:\Dev\monthly"
+Get-Clipboard | Set-Content -Path "public\index.html" -Encoding UTF8
+git add . ; git commit -m "Update monthly site"
+git push origin main
